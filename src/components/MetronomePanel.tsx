@@ -1,9 +1,9 @@
 import { useEffect, useRef, useState } from 'react'
 import { Metronome } from '../audio/engine'
 
-type Props = { bpm: number; setBpm: (n: number) => void }
+type Props = { bpm: number; setBpm: (n: number) => void; onRunning?: (on: boolean) => void }
 
-export function MetronomePanel({ bpm, setBpm }: Props) {
+export function MetronomePanel({ bpm, setBpm, onRunning }: Props) {
   const met = useRef<Metronome | null>(null)
   if (!met.current) met.current = new Metronome()
   const [running, setRunning] = useState(false)
@@ -27,10 +27,12 @@ export function MetronomePanel({ bpm, setBpm }: Props) {
     if (m.running) {
       m.stop()
       setRunning(false)
+      onRunning?.(false)
       setBeat(-1)
     } else {
       m.start()
       setRunning(true)
+      onRunning?.(true)
     }
   }
 

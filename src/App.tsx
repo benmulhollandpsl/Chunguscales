@@ -1,6 +1,8 @@
 import { useEffect, useMemo, useRef, useState } from 'react'
 import { audio, playSequence, type Playback } from './audio/engine'
 import { MetronomePanel } from './components/MetronomePanel'
+import { PracticeLog } from './components/PracticeLog'
+import { usePracticeLog } from './practice/log'
 import { RuleGrid } from './components/RuleGrid'
 import { SheetMusic } from './components/SheetMusic'
 import { TunerPanel } from './components/TunerPanel'
@@ -75,7 +77,7 @@ export default function App() {
   const [advanced, setAdvanced] = useState<boolean>(() => load('advanced', false))
   const [sizeFilter, setSizeFilter] = useState(0)
   const [smooth, setSmooth] = useState(false)
-  const [namedOnly, setNamedOnly] = useState(false)
+  const [namedOnly, setNamedOnly] = useState(true)
   const [query, setQuery] = useState('')
   const [withClick, setWithClick] = useState(true)
   const [active, setActive] = useState(-1)
@@ -114,6 +116,18 @@ export default function App() {
     () => buildExercise(scale, kindNow, keyPc, inst, ladderStep),
     // eslint-disable-next-line react-hooks/exhaustive-deps
     [scaleId, qt, advanced, kindNow, keyPc, instId, ladderStep],
+  )
+  const [metOn, setMetOn] = useState(false)
+  const [tunerOn, setTunerOn] = useState(false)
+  const practice = usePracticeLog(
+    {
+      scaleId: base.id,
+      qt: quarter ? scale.qt!.join(',') : undefined,
+      kind: kindNow,
+      keyPc: kindNow === 'slurs' ? 0 : keyPc,
+      inst: inst.id,
+    },
+    active >= 0 || metOn || tunerOn,
   )
   const notes = useMemo(() => flatNotes(exercise), [exercise])
   const midis = useMemo(() => notes.map((n) => n.midi), [notes])
@@ -156,6 +170,7 @@ export default function App() {
       a4,
     )
     play.current = p
+    practice.countPlay()
     const tick = () => {
       raf.current = requestAnimationFrame(tick)
       const i = Math.floor((audio().currentTime - p.startTime) / p.noteDur)
@@ -467,9 +482,19 @@ export default function App() {
         </div>
 
         <div className="band tools">
-          <MetronomePanel bpm={bpm} setBpm={setBpm} />
-          <TunerPanel inst={inst} a4={a4} setA4={setA4} quarterTones={advanced} />
+          <MetronomePanel bpm={bpm} setBpm={setBpm} onRunning={setMetOn} />
+          <TunerPanel inst={inst} a4={a4} setA4={setA4} quarterTones={advanced} onRunning={setTunerOn} />
         </div>
+
+        <PracticeLog
+          log={practice.log}
+          onPick={(id) => {
+            choose(id)
+            window.scrollTo({ top: 0, behavior: 'smooth' })
+          }}
+          onClear={practice.clear}
+          onImport={practice.importJson}
+        />
       </main>
       <footer className="band foot">
         Scales are numbered by their notes: add 2<sup>n</sup> for each note n semitones above the tonic (major = 2741).

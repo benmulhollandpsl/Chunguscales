@@ -2,19 +2,19 @@
 VOICE: a confident practice-room tool, quick to read from a music stand.
 IDEA: a WolframTones-style generator: each scale is a row of 12 cells (its rule number) that grows into a grid of cells, beside an engraved page.
 PICTURE: the cell grid of the current exercise, with a playhead that runs across it.
-COLOUR and TYPE: Ben's palette: sage band, lime row bands, light-green tonics, peach chips, rose accent for the playhead; Archivo throughout.
-LAYOUT: sage band header, generator with grid full width, then practice page beside the scale catalogue, then metronome and tuner.
+COLOUR and TYPE: Ben's palette: periwinkle band, lime row bands, light-green tonics, peach chips, rose accent for the playhead; Archivo throughout.
+LAYOUT: periwinkle band header, generator with grid full width, then practice page beside the scale catalogue, then metronome and tuner.
 */
 :root {
   color-scheme: light dark;
-  /* palette: #638475 sage, #90E39A green, #DDF093 lime, #F6D0B1 peach, #CE4760 rose */
+  /* palette: #9F9FED periwinkle, #90E39A green, #DDF093 lime, #F6D0B1 peach, #CE4760 rose */
   --bg: light-dark(#fbf6f1, #121815);
   --surface: light-dark(#ffffff, #1a221e);
   --ink: light-dark(#14211b, #eaf1ec);
   --muted: light-dark(#4f6159, #a5b8ae);
   --line: light-dark(#e3d9cf, #33413a);
   --brass: #90e39a;
-  --band: light-dark(#638475, #3f5a4d);
+  --band: light-dark(#9f9fed, #4b4b8f);
   --band-ink: light-dark(#0d1813, #f2f8f4);
   --faint: light-dark(#eef7c4, #2a3220);
   --peach: light-dark(#f6d0b1, #4a3a2c);
@@ -257,4 +257,54 @@ input[type='range'] { width: 100%; accent-color: var(--hot); height: 32px; }
 }
 @media (prefers-reduced-motion: reduce) {
   .needle-track .needle { transition: none; }
+}
+
+/* practice log */
+.log { display: grid; gap: 14px; border-top: 1px solid var(--line); }
+.log-head { display: flex; flex-wrap: wrap; gap: 4px 18px; align-items: baseline; }
+.log-head p { margin: 0; font-size: 14px; }
+.cal-wrap { display: grid; grid-template-columns: auto minmax(0, 1fr); gap: 10px 32px; align-items: start; }
+.cal {
+  display: grid;
+  grid-template-rows: repeat(7, 16px);
+  grid-auto-flow: column;
+  grid-auto-columns: 16px;
+  gap: 3px;
+  overflow-x: auto;
+  padding: 2px;
+}
+.d { width: 16px; height: 16px; min-height: 0; padding: 0; border-radius: 3px; border: 0; display: inline-block; }
+.cal .d[aria-pressed='true'] { outline: 2px solid var(--hot); outline-offset: 1px; }
+.cal .d:disabled { visibility: hidden; }
+.d.l0 { background: var(--line); }
+.d.l1 { background: #ddf093; }
+.d.l2 { background: #b6ea96; }
+.d.l3 { background: #90e39a; }
+.d.l4 { background: #5fbf6b; }
+.legend { grid-column: 1; display: flex; gap: 4px; align-items: center; font-size: 13px; }
+.dayview { grid-column: 2; grid-row: 1 / span 2; }
+.entries { list-style: none; padding: 0; margin: 8px 0 0; display: grid; gap: 4px; }
+.entries button { width: 100%; display: grid; grid-template-columns: minmax(0, 1.4fr) minmax(0, 1fr) auto; gap: 10px; text-align: left; font-size: 14px; }
+.coverage { display: flex; flex-wrap: wrap; gap: 10px 16px; align-items: center; margin-bottom: 10px; }
+.meter { width: 180px; height: 12px; border-radius: 6px; background: var(--line); overflow: hidden; }
+.meter span { display: block; height: 100%; background: #90e39a; }
+.checklist { list-style: none; padding: 0; margin: 0; max-height: 420px; overflow-y: auto; border-top: 1px solid var(--line); }
+.checklist button {
+  width: 100%; display: grid; grid-template-columns: 1.4em minmax(0, 1fr) auto 7.5em; gap: 10px; align-items: center;
+  border: 0; border-bottom: 1px solid var(--line); border-radius: 0; background: transparent; text-align: left; font-size: 14px;
+}
+.checklist .tick { color: #3f9a4c; font-weight: 800; }
+.checklist .nm { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.checklist .when { text-align: right; white-space: nowrap; font-variant-numeric: tabular-nums; }
+.keys12 { display: inline-flex; gap: 2px; }
+.keys12 i { width: 6px; height: 12px; border-radius: 1px; background: var(--line); }
+.keys12 i.on { background: var(--brass); }
+.log-actions { display: flex; flex-wrap: wrap; gap: 10px; align-items: center; font-size: 14px; }
+.log textarea { flex: 1 1 300px; min-height: 80px; font: 14px/1.4 ui-monospace, monospace; padding: 8px; border: 1.5px solid var(--line); border-radius: 6px; background: var(--surface); color: var(--ink); }
+@media (max-width: 760px) {
+  .cal-wrap { grid-template-columns: minmax(0, 1fr); }
+  .dayview { grid-column: 1; grid-row: auto; }
+  .entries button { grid-template-columns: minmax(0, 1fr); gap: 2px; }
+  .checklist button { grid-template-columns: 1.4em minmax(0, 1fr) 6.5em; }
+  .checklist .keys12 { display: none; }
 }

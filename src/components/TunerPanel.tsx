@@ -3,10 +3,16 @@ import { audio, detectPitch, startDrone } from '../audio/engine'
 import type { Instrument } from '../music/exercises'
 import { midiName } from '../music/spell'
 
-type Props = { inst: Instrument; a4: number; setA4: (n: number) => void; quarterTones: boolean }
+type Props = {
+  inst: Instrument
+  a4: number
+  setA4: (n: number) => void
+  quarterTones: boolean
+  onRunning?: (on: boolean) => void
+}
 
 /** Microphone tuner. Shows sounding and written pitch; snaps to quarter tones in Advanced mode. */
-export function TunerPanel({ inst, a4, setA4, quarterTones }: Props) {
+export function TunerPanel({ inst, a4, setA4, quarterTones, onRunning }: Props) {
   const [on, setOn] = useState(false)
   const [err, setErr] = useState('')
   const [reading, setReading] = useState<{ midi: number; cents: number; hz: number } | null>(null)
@@ -51,6 +57,7 @@ export function TunerPanel({ inst, a4, setA4, quarterTones }: Props) {
         src.disconnect()
       }
       setOn(true)
+      onRunning?.(true)
     } catch {
       setErr(
         'The microphone is blocked here. Inside Claude’s preview that is expected; on the hosted site your browser will ask for permission. Meanwhile the reference tones below work everywhere.',
@@ -61,6 +68,7 @@ export function TunerPanel({ inst, a4, setA4, quarterTones }: Props) {
   const stop = () => {
     stopMic.current?.()
     setOn(false)
+    onRunning?.(false)
     setReading(null)
   }
 
