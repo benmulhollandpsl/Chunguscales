@@ -2,10 +2,14 @@
 VOICE: a confident practice-room tool, quick to read from a music stand.
 IDEA: a WolframTones-style generator: each scale is a row of 12 cells (its rule number) that grows into a grid of cells, beside an engraved page.
 PICTURE: the cell grid of the current exercise, with a playhead that runs across it.
-COLOUR and TYPE: Ben's palette: periwinkle band, lime row bands, light-green tonics, peach chips, rose accent for the playhead; Archivo throughout.
+COLOUR and TYPE: Ben's palette: periwinkle band, lime row bands, light-green tonics, peach chips, rose accent for the playhead; Grobold (stand-in Lilita One) for titles, Nunito for everything else.
 LAYOUT: periwinkle band header, generator with grid full width, then practice page beside the scale catalogue, then metronome and tuner.
 */
 :root {
+  /* Titles: Grobold when available (installed locally, or added under
+     src/assets/fonts once licensed), else Lilita One. Text: Nunito. */
+  --display: Grobold, 'Lilita One', Nunito, system-ui, sans-serif;
+  --text: Nunito, system-ui, sans-serif;
   color-scheme: light dark;
   /* palette: #9F9FED periwinkle, #90E39A green, #DDF093 lime, #F6D0B1 peach, #CE4760 rose */
   --bg: light-dark(#fbf6f1, #121815);
@@ -27,10 +31,15 @@ body {
   margin: 0;
   background: var(--bg);
   color: var(--ink);
-  font: 16px/1.5 Archivo, system-ui, sans-serif;
+  font: 16px/1.5 var(--text);
   overflow-x: clip;
 }
+@font-face {
+  font-family: Grobold;
+  src: local('Grobold'), local('GROBOLD');
+}
 h1, h2, h3 { line-height: 1.1; text-wrap: balance; margin: 0; }
+h1, .ident h2, .bpm strong, .readout strong, .number input { font-family: var(--display); font-weight: 400; letter-spacing: 0; }
 h2 { font-size: 22px; font-weight: 800; }
 h3 { font-size: 16px; font-weight: 700; margin-top: 18px; }
 button, select, input { font: inherit; color: inherit; }
@@ -75,8 +84,7 @@ label select, label input { color: var(--ink); }
   justify-content: space-between;
   padding-block: 22px;
 }
-.top h1 { color: var(--band-ink);
-  font-size: clamp(34px, 5vw, 52px); font-weight: 800; letter-spacing: -0.02em; }
+.top h1 { color: var(--band-ink); font-size: clamp(38px, 5.5vw, 58px); }
 .top p { margin: 4px 0 0; font-size: 16px; }
 .top label { color: var(--band-ink); font-weight: 500; }
 .settings { display: flex; flex-wrap: wrap; gap: 12px 20px; align-items: center; }

@@ -85,7 +85,7 @@ export function SheetMusic({ exercise, clef, activeIndex }: Props) {
           seen.set(key, n.sp.alter)
           if (i === 0 && seg.label) {
             const a = new Annotation(seg.label)
-            a.setFont('Archivo, sans-serif', 12, 'bold')
+            a.setFont('Nunito, sans-serif', 13, 'bold')
             a.setVerticalJustification(Annotation.VerticalJustify.TOP)
             sn.addModifier(a, 0)
           }
