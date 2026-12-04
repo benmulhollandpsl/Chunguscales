@@ -11,13 +11,16 @@ type Props = {
   onRunning?: (on: boolean) => void
 }
 
+const MAX_DRONES = 7
+
 /** Microphone tuner. Shows sounding and written pitch; snaps to quarter tones in Advanced mode. */
 export function TunerPanel({ inst, a4, setA4, quarterTones, onRunning }: Props) {
   const [on, setOn] = useState(false)
   const [err, setErr] = useState('')
   const [reading, setReading] = useState<{ midi: number; cents: number; hz: number } | null>(null)
-  const [drone, setDrone] = useState<number | null>(null)
-  const stopDrone = useRef<(() => void) | null>(null)
+  // Up to MAX_DRONES reference pitches can sound together (written MIDI -> stop fn).
+  const [drones, setDrones] = useState<number[]>([])
+  const droneStops = useRef(new Map<number, () => void>())
   const stopMic = useRef<(() => void) | null>(null)
   const a4Ref = useRef(a4)
   a4Ref.current = a4
@@ -75,26 +78,37 @@ export function TunerPanel({ inst, a4, setA4, quarterTones, onRunning }: Props) 
   useEffect(
     () => () => {
       stopMic.current?.()
-      stopDrone.current?.()
+      droneStops.current.forEach((stop) => stop())
+      droneStops.current.clear()
     },
     [],
   )
 
   const toggleDrone = (writtenMidi: number) => {
-    stopDrone.current?.()
-    stopDrone.current = null
-    if (drone === writtenMidi) {
-      setDrone(null)
-      return
+    const stops = droneStops.current
+    const stop = stops.get(writtenMidi)
+    if (stop) {
+      stop()
+      stops.delete(writtenMidi)
+    } else {
+      if (stops.size >= MAX_DRONES) return
+      // quieter per voice so a 7-note chord doesn't distort
+      stops.set(writtenMidi, startDrone(writtenMidi + inst.transpose, a4, 0.07))
     }
-    stopDrone.current = startDrone(writtenMidi + inst.transpose, a4)
-    setDrone(writtenMidi)
+    setDrones([...stops.keys()].sort((x, y) => x - y))
+  }
+
+  const stopAllDrones = () => {
+    droneStops.current.forEach((stop) => stop())
+    droneStops.current.clear()
+    setDrones([])
   }
 
   const cents = reading?.cents ?? 0
   const inTune = reading && Math.abs(cents) <= 5
   // Reference notes: written C..B in the middle of the instrument's range.
-  const refBase = Math.ceil(inst.comfyLow / 12) * 12
+  const [octave, setOctave] = useState(0)
+  const refBase = Math.ceil(inst.comfyLow / 12) * 12 + 12 * octave
 
   return (
     <section className="panel" aria-labelledby="tun-h">
@@ -138,14 +152,45 @@ export function TunerPanel({ inst, a4, setA4, quarterTones, onRunning }: Props) 
         </label>
       </div>
       {err && <p className="note">{err}</p>}
-      <h3>Reference tones (written pitch)</h3>
-      <div className="refs">
-        {Array.from({ length: 12 }, (_, i) => refBase + i).map((m) => (
-          <button key={m} aria-pressed={drone === m} onClick={() => toggleDrone(m)}>
-            {midiName(m).replace(/-?\d+$/, '')}
-          </button>
-        ))}
+      <h3>Drones (written pitch)</h3>
+      <p className="muted small">
+        Tap up to {MAX_DRONES} notes to sound together.{' '}
+        {drones.length > 0 && (
+          <>
+            {drones.length} of {MAX_DRONES} on: {drones.map((m) => midiName(m)).join(' ')}
+          </>
+        )}
+      </p>
+      <div className="row">
+        <label>
+          Octave
+          <select value={octave} onChange={(e) => setOctave(+e.target.value)}>
+            <option value={-1}>Low</option>
+            <option value={0}>Middle</option>
+            <option value={1}>High</option>
+          </select>
+        </label>
       </div>
+      <div className="refs">
+        {Array.from({ length: 12 }, (_, i) => refBase + i).map((m) => {
+          const on = drones.includes(m)
+          return (
+            <button
+              key={m}
+              aria-pressed={on}
+              disabled={!on && drones.length >= MAX_DRONES}
+              onClick={() => toggleDrone(m)}
+            >
+              {midiName(m).replace(/-?\d+$/, '')}
+            </button>
+          )
+        })}
+      </div>
+      {drones.length > 0 && (
+        <div className="row">
+          <button onClick={stopAllDrones}>Stop all drones</button>
+        </div>
+      )}
     </section>
   )
 }

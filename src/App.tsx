@@ -1,8 +1,20 @@
 import { useEffect, useMemo, useRef, useState } from 'react'
 import { audio, playSequence, type Playback } from './audio/engine'
 import { MetronomePanel } from './components/MetronomePanel'
-import { PracticeLog } from './components/PracticeLog'
+import { MenuPage, type Pick } from './components/MenuPage'
 import { usePracticeLog } from './practice/log'
+import {
+  DEFAULT_ROUTINE,
+  recordTempo,
+  STORE_KEYS,
+  suggestNext,
+  tempoKey,
+  usePersisted,
+  type Note as SessionNote,
+  type RoutineDone,
+  type RoutineItem,
+  type TempoRecord,
+} from './practice/extras'
 import { RuleGrid } from './components/RuleGrid'
 import { SheetMusic } from './components/SheetMusic'
 import { TunerPanel } from './components/TunerPanel'
@@ -82,6 +94,13 @@ export default function App() {
   const [withClick, setWithClick] = useState(true)
   const [active, setActive] = useState(-1)
   const [copied, setCopied] = useState('')
+  const [menuOpen, setMenuOpen] = useState(false)
+  useEffect(() => {
+    if (!menuOpen) return
+    const onKey = (e: KeyboardEvent) => e.key === 'Escape' && setMenuOpen(false)
+    window.addEventListener('keydown', onKey)
+    return () => window.removeEventListener('keydown', onKey)
+  }, [menuOpen])
   const play = useRef<Playback | null>(null)
   const raf = useRef(0)
 
@@ -129,6 +148,14 @@ export default function App() {
     },
     active >= 0 || metOn || tunerOn,
   )
+  const [routineItems, setRoutineItems] = usePersisted<RoutineItem[]>(STORE_KEYS.routineItems, DEFAULT_ROUTINE)
+  const [routineDone, setRoutineDone] = usePersisted<RoutineDone>(STORE_KEYS.routine, {})
+  const [tempos, setTempos] = usePersisted<TempoRecord[]>(STORE_KEYS.tempos, [])
+  const [sessionNotes, setSessionNotes] = usePersisted<SessionNote[]>(STORE_KEYS.notes, [])
+  const [newBest, setNewBest] = useState(false)
+  const tempoId = { scaleId: base.id, kind: kindNow, keyPc: kindNow === 'slurs' ? 0 : keyPc, inst: inst.id }
+  const best = tempos.find((r) => tempoKey(r) === tempoKey(tempoId))?.bpm
+  const suggestion = useMemo(() => suggestNext(practice.log, base.id), [practice.log, base.id])
   const notes = useMemo(() => flatNotes(exercise), [exercise])
   const midis = useMemo(() => notes.map((n) => n.midi), [notes])
   const tonicFlags = useMemo(
@@ -161,6 +188,14 @@ export default function App() {
     setQt(null)
   }
 
+  const pick = (p: Pick) => {
+    if (p.scaleId !== undefined) choose(p.scaleId)
+    if (p.keyPc !== undefined) setKeyPc(p.keyPc)
+    if (p.kind) setKind(p.kind as ExerciseKind)
+    setMenuOpen(false)
+    window.scrollTo({ top: 0, behavior: 'smooth' })
+  }
+
   const start = () => {
     stop()
     const p = playSequence(
@@ -174,8 +209,16 @@ export default function App() {
     const tick = () => {
       raf.current = requestAnimationFrame(tick)
       const i = Math.floor((audio().currentTime - p.startTime) / p.noteDur)
-      if (i >= midis.length) stop()
-      else setActive(Math.max(0, i))
+      if (i >= midis.length) {
+        // played all the way through: keep it if it's a new best tempo
+        const [next, isBest] = recordTempo(tempos, { ...tempoId, bpm })
+        if (isBest) {
+          setTempos(next)
+          setNewBest(true)
+          setTimeout(() => setNewBest(false), 4000)
+        }
+        stop()
+      } else setActive(Math.max(0, i))
     }
     raf.current = requestAnimationFrame(tick)
   }
@@ -227,22 +270,15 @@ export default function App() {
           <h1>{APP_NAME}</h1>
           <p>{APP_TAGLINE}</p>
         </div>
-        <div className="settings">
-          <label>
-            Instrument
-            <select value={instId} onChange={(e) => setInstId(e.target.value)}>
-              {INSTRUMENTS.map((i) => (
-                <option key={i.id} value={i.id}>
-                  {i.name}
-                </option>
-              ))}
-            </select>
-          </label>
-          <label className="switch">
-            <input type="checkbox" checked={advanced} onChange={(e) => setAdvanced(e.target.checked)} />
-            <span>Advanced (quarter tones)</span>
-          </label>
-        </div>
+        <button
+          className="menu-btn"
+          aria-label="Open practice menu"
+          aria-expanded={menuOpen}
+          aria-controls="drawer"
+          onClick={() => setMenuOpen(true)}
+        >
+          <span aria-hidden>☰</span>
+        </button>
       </header>
 
       <main>
@@ -283,6 +319,15 @@ export default function App() {
               </button>
               <button className="primary" onClick={generate}>
                 Generate
+              </button>
+              <button
+                onClick={() => {
+                  choose(suggestion.scaleId)
+                  setKeyPc(suggestion.keyPc)
+                }}
+                title="A scale and key you haven't practised lately"
+              >
+                Suggest
               </button>
               <button onClick={() => step(1)} aria-label="Next scale">
                 Next ›
@@ -355,6 +400,9 @@ export default function App() {
               </button>
               <span>
                 ♪ = {bpm * 2} (quarter = {bpm})
+              </span>
+              <span className={'best' + (newBest ? ' new' : '')} aria-live="polite">
+                {newBest ? `New best: ${best}!` : best ? `Best ${best}` : 'No best tempo yet'}
               </span>
               <label className="switch small">
                 <input type="checkbox" checked={withClick} onChange={(e) => setWithClick(e.target.checked)} />
@@ -486,16 +534,54 @@ export default function App() {
           <TunerPanel inst={inst} a4={a4} setA4={setA4} quarterTones={advanced} onRunning={setTunerOn} />
         </div>
 
-        <PracticeLog
-          log={practice.log}
-          onPick={(id) => {
-            choose(id)
-            window.scrollTo({ top: 0, behavior: 'smooth' })
-          }}
-          onClear={practice.clear}
-          onImport={practice.importJson}
-        />
       </main>
+
+      {menuOpen && <div className="scrim" onClick={() => setMenuOpen(false)} aria-hidden />}
+      <aside id="drawer" className={'drawer' + (menuOpen ? ' open' : '')} aria-label="Practice menu" aria-hidden={!menuOpen} inert={!menuOpen}>
+        <button className="drawer-close" onClick={() => setMenuOpen(false)} aria-label="Close practice menu">
+          ✕
+        </button>
+        <MenuPage
+          log={practice.log}
+          routineItems={routineItems}
+          setRoutineItems={setRoutineItems}
+          routineDone={routineDone}
+          setRoutineDone={setRoutineDone}
+          tempos={tempos}
+          notes={sessionNotes}
+          setNotes={setSessionNotes}
+          suggestion={suggestion}
+          instId={instId}
+          setInstId={setInstId}
+          advanced={advanced}
+          setAdvanced={setAdvanced}
+          onPick={pick}
+          exportAll={() =>
+            JSON.stringify({ v: 2, log: practice.log, routineItems, routineDone, tempos, notes: sessionNotes })
+          }
+          importAll={(text) => {
+            try {
+              const v = JSON.parse(text)
+              if (Array.isArray(v)) return practice.importJson(text)
+              if (!v || v.v !== 2 || !practice.importJson(JSON.stringify(v.log ?? []))) return false
+              if (Array.isArray(v.routineItems)) setRoutineItems(v.routineItems)
+              if (v.routineDone && typeof v.routineDone === 'object') setRoutineDone(v.routineDone)
+              if (Array.isArray(v.tempos)) setTempos(v.tempos)
+              if (Array.isArray(v.notes)) setSessionNotes(v.notes)
+              return true
+            } catch {
+              return false
+            }
+          }}
+          clearAll={() => {
+            practice.clear()
+            setRoutineItems(DEFAULT_ROUTINE)
+            setRoutineDone({})
+            setTempos([])
+            setSessionNotes([])
+          }}
+        />
+      </aside>
       <footer className="band foot">
         Scales are numbered by their notes: add 2<sup>n</sup> for each note n semitones above the tonic (major = 2741).
         The catalogue holds every scale whose biggest gap is a major third or less.

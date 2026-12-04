@@ -142,11 +142,11 @@ const softTick = (dest: AudioNode, when: number) => {
 }
 
 /** A steady reference pitch. */
-export const startDrone = (midi: number, a4 = 440) => {
+export const startDrone = (midi: number, a4 = 440, level = 0.12) => {
   const c = audio()
   const g = c.createGain()
   g.gain.setValueAtTime(0, c.currentTime)
-  g.gain.linearRampToValueAtTime(0.12, c.currentTime + 0.3)
+  g.gain.linearRampToValueAtTime(level, c.currentTime + 0.3)
   const lp = c.createBiquadFilter()
   lp.type = 'lowpass'
   lp.frequency.value = 1400
