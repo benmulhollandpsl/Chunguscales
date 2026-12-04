@@ -29,6 +29,7 @@ type Props = {
   setAdvanced: (on: boolean) => void
   onPick: (p: Pick) => void
   onOpenFish: () => void
+  onOpenStylo: () => void
   exportAll: () => string
   importAll: (text: string) => boolean
   clearAll: () => void
@@ -149,6 +150,10 @@ export function MenuPage(props: Props) {
       <button className="fish-link" onClick={props.onOpenFish}>
         <strong>Catcha later Tuner Fish!</strong>
         <span>Record 8 bars blind, then check your tuning on playback</span>
+      </button>
+      <button className="fish-link stylo-link" onClick={props.onOpenStylo}>
+        <strong>Stylophone</strong>
+        <span>A 2-octave keyboard with different sounds, to try ideas by ear</span>
       </button>
       <div className="tabs menu-tabs" role="tablist">
         {TABS.map((x) => (

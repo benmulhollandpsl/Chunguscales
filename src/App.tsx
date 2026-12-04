@@ -19,6 +19,7 @@ import { RuleGrid } from './components/RuleGrid'
 import { SheetMusic } from './components/SheetMusic'
 import { TunerPanel } from './components/TunerPanel'
 import { TunerFish } from './components/TunerFish'
+import { Stylophone } from './components/Stylophone'
 import {
   buildExercise,
   exercisesFor,
@@ -114,17 +115,17 @@ export default function App() {
   useEffect(() => save('a4', a4), [a4])
   useEffect(() => save('advanced', advanced), [advanced])
 
-  const [view, setView] = useState<'main' | 'fish'>(() => (location.hash === '#tuner-fish' ? 'fish' : 'main'))
+  type View = 'main' | 'fish' | 'stylo'
+  const viewOf = (): View => (location.hash === '#tuner-fish' ? 'fish' : location.hash === '#stylophone' ? 'stylo' : 'main')
+  const [view, setView] = useState<View>(viewOf)
   useEffect(() => {
     if (view === 'main' && location.hash !== `#scale-${scaleId}`) history.replaceState(null, '', `#scale-${scaleId}`)
   }, [scaleId, view])
   useEffect(() => {
     const on = () => {
-      if (location.hash === '#tuner-fish') {
-        setView('fish')
-        return
-      }
-      setView('main')
+      const v = viewOf()
+      setView(v)
+      if (v !== 'main') return
       const id = idFromHash()
       if (id) choose(id)
     }
@@ -196,7 +197,7 @@ export default function App() {
   }
 
   const pick = (p: Pick) => {
-    if (view === 'fish') location.hash = `scale-${p.scaleId ?? scaleId}`
+    if (view !== 'main') location.hash = `scale-${p.scaleId ?? scaleId}`
     if (p.scaleId !== undefined) choose(p.scaleId)
     if (p.keyPc !== undefined) setKeyPc(p.keyPc)
     if (p.kind) setKind(p.kind as ExerciseKind)
@@ -289,7 +290,15 @@ export default function App() {
         </button>
       </header>
 
-      {view === 'fish' ? (
+      {view === 'stylo' ? (
+        <Stylophone
+          a4={a4}
+          onBack={() => {
+            location.hash = `scale-${scaleId}`
+            window.scrollTo({ top: 0 })
+          }}
+        />
+      ) : view === 'fish' ? (
         <TunerFish
           inst={inst}
           a4={a4}
@@ -581,6 +590,11 @@ export default function App() {
           onOpenFish={() => {
             setMenuOpen(false)
             location.hash = 'tuner-fish'
+            window.scrollTo({ top: 0 })
+          }}
+          onOpenStylo={() => {
+            setMenuOpen(false)
+            location.hash = 'stylophone'
             window.scrollTo({ top: 0 })
           }}
           exportAll={() =>
