@@ -28,6 +28,7 @@ type Props = {
   advanced: boolean
   setAdvanced: (on: boolean) => void
   onPick: (p: Pick) => void
+  onOpenFish: () => void
   exportAll: () => string
   importAll: (text: string) => boolean
   clearAll: () => void
@@ -145,6 +146,10 @@ export function MenuPage(props: Props) {
           <strong className="streak">{streak}</strong> day streak · {fmtMinutes(weekSec)} in the last 7 days
         </p>
       </div>
+      <button className="fish-link" onClick={props.onOpenFish}>
+        <strong>Catcha later Tuner Fish!</strong>
+        <span>Record 8 bars blind, then check your tuning on playback</span>
+      </button>
       <div className="tabs menu-tabs" role="tablist">
         {TABS.map((x) => (
           <button key={x.id} role="tab" aria-selected={tab === x.id} onClick={() => setTab(x.id)}>

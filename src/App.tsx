@@ -18,6 +18,7 @@ import {
 import { RuleGrid } from './components/RuleGrid'
 import { SheetMusic } from './components/SheetMusic'
 import { TunerPanel } from './components/TunerPanel'
+import { TunerFish } from './components/TunerFish'
 import {
   buildExercise,
   exercisesFor,
@@ -113,11 +114,17 @@ export default function App() {
   useEffect(() => save('a4', a4), [a4])
   useEffect(() => save('advanced', advanced), [advanced])
 
+  const [view, setView] = useState<'main' | 'fish'>(() => (location.hash === '#tuner-fish' ? 'fish' : 'main'))
   useEffect(() => {
-    if (location.hash !== `#scale-${scaleId}`) history.replaceState(null, '', `#scale-${scaleId}`)
-  }, [scaleId])
+    if (view === 'main' && location.hash !== `#scale-${scaleId}`) history.replaceState(null, '', `#scale-${scaleId}`)
+  }, [scaleId, view])
   useEffect(() => {
     const on = () => {
+      if (location.hash === '#tuner-fish') {
+        setView('fish')
+        return
+      }
+      setView('main')
       const id = idFromHash()
       if (id) choose(id)
     }
@@ -189,6 +196,7 @@ export default function App() {
   }
 
   const pick = (p: Pick) => {
+    if (view === 'fish') location.hash = `scale-${p.scaleId ?? scaleId}`
     if (p.scaleId !== undefined) choose(p.scaleId)
     if (p.keyPc !== undefined) setKeyPc(p.keyPc)
     if (p.kind) setKind(p.kind as ExerciseKind)
@@ -281,6 +289,19 @@ export default function App() {
         </button>
       </header>
 
+      {view === 'fish' ? (
+        <TunerFish
+          inst={inst}
+          a4={a4}
+          quarterTones={advanced}
+          bpm={bpm}
+          setBpm={setBpm}
+          onBack={() => {
+            location.hash = `scale-${scaleId}`
+            window.scrollTo({ top: 0 })
+          }}
+        />
+      ) : (
       <main>
         <section className="band generator" aria-label="Scale generator">
           <div className="rulehead">
@@ -535,6 +556,7 @@ export default function App() {
         </div>
 
       </main>
+      )}
 
       {menuOpen && <div className="scrim" onClick={() => setMenuOpen(false)} aria-hidden />}
       <aside id="drawer" className={'drawer' + (menuOpen ? ' open' : '')} aria-label="Practice menu" aria-hidden={!menuOpen} inert={!menuOpen}>
@@ -556,6 +578,11 @@ export default function App() {
           advanced={advanced}
           setAdvanced={setAdvanced}
           onPick={pick}
+          onOpenFish={() => {
+            setMenuOpen(false)
+            location.hash = 'tuner-fish'
+            window.scrollTo({ top: 0 })
+          }}
           exportAll={() =>
             JSON.stringify({ v: 2, log: practice.log, routineItems, routineDone, tempos, notes: sessionNotes })
           }
