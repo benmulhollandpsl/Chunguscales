@@ -1,0 +1,31 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="8 14 232 140" role="img" aria-label="Chungus the cat, sprawled out">
+  <g stroke="#2a2440" stroke-width="5" stroke-linejoin="round" stroke-linecap="round">
+    <!-- tail up -->
+    <path d="M62 78 C52 58 50 38 62 26 C70 18 82 20 84 28 C76 34 70 46 76 70 Z" fill="#fffaf2"/>
+    <path d="M57 40 C64 36 72 36 78 38 L77 48 C70 46 64 46 59 50 Z" fill="#b8875a"/>
+    <path d="M62 26 C70 18 82 20 84 28 C80 30 76 33 74 36 C68 33 63 32 59 34 Z" fill="#b8875a"/>
+    <!-- back legs -->
+    <path d="M70 92 C50 86 30 84 18 90 C12 94 16 102 24 101 C40 100 58 104 74 108 Z" fill="#fffaf2"/>
+    <path d="M74 106 C54 108 36 112 22 118 C14 122 18 130 27 128 C44 124 62 122 82 120 Z" fill="#fffaf2"/>
+    <!-- body -->
+    <path d="M64 108 C56 82 76 62 112 58 C150 54 182 66 196 86 C206 102 196 122 170 126 C130 132 82 130 64 108 Z" fill="#fffaf2"/>
+    <!-- tabby saddle -->
+    <path d="M92 66 C116 54 156 56 180 72 C168 76 160 84 156 94 C140 84 120 82 102 86 C98 78 94 72 92 66 Z" fill="#b8875a"/>
+    <!-- front leg dangling -->
+    <path d="M150 118 C146 128 142 134 138 140 L152 142 C156 134 160 126 166 120 Z" fill="#b8875a"/>
+    <ellipse cx="143" cy="144" rx="10" ry="7" fill="#fffaf2"/>
+    <path d="M164 100 C170 92 180 92 182 100 C182 108 172 110 166 106 Z" fill="#fffaf2"/>
+    <!-- head -->
+    <path d="M182 92 C182 76 196 68 212 70 C228 72 236 86 232 100 C228 114 212 120 198 116 C186 112 182 104 182 92 Z" fill="#b8875a"/>
+    <path d="M196 74 L192 56 L208 69 Z M218 70 L230 56 L230 78 Z" fill="#b8875a"/>
+    <!-- white muzzle -->
+    <path d="M196 102 C200 94 212 92 220 98 C222 106 214 114 204 113 C198 112 195 108 196 102 Z" fill="#fffaf2"/>
+  </g>
+  <g fill="none" stroke="#2a2440" stroke-width="4" stroke-linecap="round">
+    <!-- sleepy eyes -->
+    <path d="M196 88 q5 4 10 0 M214 86 q5 4 10 0"/>
+    <!-- stripes -->
+    <path d="M118 62 l4 10 M136 59 l2 11 M154 61 l-1 11 M170 67 l-4 9"/>
+    <path d="M212 104 l0 3 M206 109 q6 4 12 0"/>
+  </g>
+</svg>

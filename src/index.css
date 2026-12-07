@@ -2,13 +2,13 @@
 VOICE: a confident practice-room tool, quick to read from a music stand.
 IDEA: a WolframTones-style generator: each scale is a row of 12 cells (its rule number) that grows into a grid of cells, beside an engraved page.
 PICTURE: the cell grid of the current exercise, with a playhead that runs across it.
-COLOUR and TYPE: Ben's palette: periwinkle band, lime row bands, light-green tonics, peach chips, rose accent for the playhead; Grobold (stand-in Lilita One) for titles, Nunito for everything else.
+COLOUR and TYPE: Ben's palette: periwinkle band, lime row bands, light-green tonics, peach chips, rose accent for the playhead; Grobold (stand-in Sniglet, a bubble-letter font) for titles, Nunito for everything else.
 LAYOUT: periwinkle band header with a menu button for the practice log drawer, generator with grid full width, practice page beside the catalogue, then metronome, tuner and settings.
 */
 :root {
   /* Titles: Grobold when available (installed locally, or added under
-     src/assets/fonts once licensed), else Lilita One. Text: Nunito. */
-  --display: Grobold, 'Lilita One', Nunito, system-ui, sans-serif;
+     src/assets/fonts once licensed), else Sniglet (bubble letters, SIL OFL). Text: Nunito. */
+  --display: Grobold, Sniglet, Nunito, system-ui, sans-serif;
   --text: Nunito, system-ui, sans-serif;
   color-scheme: light dark;
   /* palette: #9F9FED periwinkle, #90E39A green, #DDF093 lime, #F6D0B1 peach, #CE4760 rose */
@@ -84,6 +84,11 @@ label select, label input { color: var(--ink); }
   justify-content: space-between;
   padding-block: 22px;
 }
+.brand { display: grid; grid-template-columns: auto 1fr; column-gap: 14px; align-items: center; }
+.brand .logo { grid-row: span 2; width: clamp(72px, 12vw, 116px); height: auto; }
+.chungus-break { margin: 0; display: grid; justify-items: center; gap: 8px; padding-block: 28px; }
+.chungus-break img { width: min(100%, 520px); height: auto; border-radius: 18px; border: 4px solid var(--band); }
+.chungus-break figcaption { font-size: 14px; color: var(--muted); text-align: center; }
 .top h1 { color: var(--band-ink); font-size: clamp(38px, 5.5vw, 58px); }
 .top p { margin: 4px 0 0; font-size: 16px; }
 .top label { color: var(--band-ink); font-weight: 500; }
@@ -428,3 +433,10 @@ input[type='range'] { width: 100%; accent-color: var(--hot); height: 32px; }
   .led { margin-left: 0; }
 }
 @media (hover: none) { .stylo-help { display: none; } }
+
+/* Narrow screens: Chungus sits above the bubble-letter title so it fits beside the menu button */
+@media (max-width: 600px) {
+  .brand { grid-template-columns: 1fr; }
+  .brand .logo { grid-row: auto; width: 76px; margin-bottom: 2px; }
+  .top h1 { font-size: min(38px, 9.4vw); }
+}

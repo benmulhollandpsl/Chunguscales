@@ -42,6 +42,8 @@ import {
   withQuarterTones,
   type Scale,
 } from './music/scales'
+import chungusLogo from './assets/chungus-logo.svg'
+import chungusTummy from './assets/chungus-tummy.webp'
 import { APP_NAME, APP_TAGLINE } from './config'
 import { lilyPitch, midiName, noteName, pcName } from './music/spell'
 
@@ -276,6 +278,7 @@ export default function App() {
     <>
       <header className="band top">
         <div className="brand">
+          <img className="logo" src={chungusLogo} alt="" width={116} height={70} />
           <h1>{APP_NAME}</h1>
           <p>{APP_TAGLINE}</p>
         </div>
@@ -628,6 +631,10 @@ export default function App() {
           }}
         />
       </aside>
+      <figure className="band chungus-break">
+        <img src={chungusTummy} alt="Chungus the cat, curled up on a green mat, licking her tummy" width={800} height={411} loading="lazy" />
+        <figcaption>Chungus says: practise a little every day, then have a nice lie-down.</figcaption>
+      </figure>
       <footer className="band foot">
         Scales are numbered by their notes: add 2<sup>n</sup> for each note n semitones above the tonic (major = 2741).
         The catalogue holds every scale whose biggest gap is a major third or less.
