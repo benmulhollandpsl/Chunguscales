@@ -6,7 +6,7 @@ Every scale we can generate, in every key, laid out for horn players. Inspired b
 
 ## What's in it
 
-- **The catalogue**: every scale whose largest gap is a major third or less (1,490 of
+- **The catalog**: every scale whose largest gap is a major third or less (1,490 of
   them), filterable by note count, named scales, and "no chromatic clusters".
 - **Scale numbers**: add 2ⁿ for each note n semitones above the tonic. Major is 2741.
   Tap any cell to add or remove a note and get a new scale.
@@ -37,7 +37,7 @@ Pushing to `main` deploys to GitHub Pages (Settings → Pages → Source: GitHub
 
 ## Code map
 
-- `src/music/scales.ts`: scale numbering, catalogue, names, modes, quarter-tone presets
+- `src/music/scales.ts`: scale numbering, catalog, names, modes, quarter-tone presets
 - `src/music/spell.ts`: note spelling (letter names and accidentals)
 - `src/music/exercises.ts`: instruments and exercise generators
 - `src/audio/engine.ts`: synth, metronome, drone, pitch detection

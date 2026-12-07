@@ -2,8 +2,8 @@
 VOICE: a confident practice-room tool, quick to read from a music stand.
 IDEA: a WolframTones-style generator: each scale is a row of 12 cells (its rule number) that grows into a grid of cells, beside an engraved page.
 PICTURE: the cell grid of the current exercise, with a playhead that runs across it.
-COLOUR and TYPE: Ben's palette: periwinkle band, lime row bands, light-green tonics, peach chips, rose accent for the playhead; Grobold (stand-in Sniglet, a bubble-letter font) for titles, Nunito for everything else.
-LAYOUT: periwinkle band header with a menu button for the practice log drawer, generator with grid full width, practice page beside the catalogue, then metronome, tuner and settings.
+COLOR and TYPE: Ben's palette: periwinkle band, lime row bands, light-green tonics, peach chips, rose accent for the playhead; Grobold (stand-in Sniglet, a bubble-letter font) for titles, Nunito for everything else.
+LAYOUT: periwinkle band header with a menu button for the practice log drawer, generator with grid full width, practice page beside the catalog, then metronome, tuner and settings.
 */
 :root {
   /* Titles: Grobold when available (installed locally, or added under
@@ -155,7 +155,7 @@ label select, label input { color: var(--ink); }
 .chips { display: flex; flex-wrap: wrap; gap: 6px; }
 .chips button { min-height: 36px; padding: 4px 10px; font-size: 14px; }
 
-/* practice + catalogue */
+/* practice + catalog */
 .workspace {
   display: grid;
   grid-template-columns: minmax(0, 1fr) minmax(0, 300px);

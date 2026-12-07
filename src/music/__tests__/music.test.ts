@@ -7,7 +7,7 @@ const alto = INSTRUMENTS.find((i) => i.id === 'alto')!
 const horn = INSTRUMENTS.find((i) => i.id === 'horn')!
 const names = (pcs: number[], tonic: number) => spellScale(pcs, tonic).map(spName).join(' ')
 
-describe('scale catalogue', () => {
+describe('scale catalog', () => {
   it('numbers major as 2741 and names its modes', () => {
     expect(idOf([0, 2, 4, 5, 7, 9, 11])).toBe(2741)
     expect(NAMES.get(2741)).toBe('Major (Ionian)')

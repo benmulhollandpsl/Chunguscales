@@ -358,7 +358,7 @@ export default function App() {
                   choose(suggestion.scaleId)
                   setKeyPc(suggestion.keyPc)
                 }}
-                title="A scale and key you haven't practised lately"
+                title="A scale and key you haven't practiced lately"
               >
                 Suggest
               </button>
@@ -633,11 +633,11 @@ export default function App() {
       </aside>
       <figure className="band chungus-break">
         <img src={chungusSprawl} alt="Chungus the cat, sprawled out on her side with her tail in the air" width={900} height={504} loading="lazy" />
-        <figcaption>Chungus says: practise a little every day, then have a big sprawl.</figcaption>
+        <figcaption>Chungus says: practice a little every day, then have a big sprawl.</figcaption>
       </figure>
       <footer className="band foot">
         Scales are numbered by their notes: add 2<sup>n</sup> for each note n semitones above the tonic (major = 2741).
-        The catalogue holds every scale whose biggest gap is a major third or less.
+        The catalog holds every scale whose biggest gap is a major third or less.
       </footer>
     </>
   )

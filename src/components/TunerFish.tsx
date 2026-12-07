@@ -262,7 +262,7 @@ export function TunerFish({ inst, a4, quarterTones, bpm, setBpm, onBack }: Props
         g.stroke()
         if (b < BARS) g.fillText(String(b + 1), x(b * beats * beatDur) + 4, 14)
       }
-      // samples: dots, coloured by how far off; note names where the note changes
+      // samples: dots, colored by how far off; note names where the note changes
       let lastNote: number | null = null
       let lastLabelX = -99
       for (const s of samples) {
@@ -406,7 +406,7 @@ export function TunerFish({ inst, a4, quarterTones, bpm, setBpm, onBack }: Props
             <p>
               <strong>{Math.round(inTune)}%</strong> of the take within ±10 cents · on average{' '}
               <strong>
-                {Math.abs(avg) < 2 ? 'centred' : `${Math.abs(Math.round(avg))} cents ${avg > 0 ? 'sharp' : 'flat'}`}
+                {Math.abs(avg) < 2 ? 'centered' : `${Math.abs(Math.round(avg))} cents ${avg > 0 ? 'sharp' : 'flat'}`}
               </strong>
             </p>
           )}

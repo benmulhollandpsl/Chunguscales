@@ -71,8 +71,8 @@ export type Note = { day: string; time: string; text: string }
 // ---- Suggestions -----------------------------------------------------------
 
 /**
- * What to work on next: a named scale never practised (smaller and more common
- * first), else the named scale practised longest ago; and the key of that scale
+ * What to work on next: a named scale never practiced (smaller and more common
+ * first), else the named scale practiced longest ago; and the key of that scale
  * played least.
  */
 export const suggestNext = (log: Entry[], avoid?: number): { scaleId: number; keyPc: number } => {

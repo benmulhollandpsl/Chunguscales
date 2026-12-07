@@ -28,7 +28,7 @@ export const GUIDE: Record<string, { title: string; tips: string[] }> = {
     tips: [
       'Alternate valve combinations: 1-3 and 1-2-3 run sharp, 1-2 runs slightly flat compared with 3. Choosing between them gets you part of the way.',
       'Kick the first-valve slide out or pull the third slide for flat quarter tones on low notes.',
-      'Half-valving (pressing a valve partway) bends a note but changes its tone; use it for colour, the slides for pitch.',
+      'Half-valving (pressing a valve partway) bends a note but changes its tone; use it for color, the slides for pitch.',
       'Lip down for the rest.',
     ],
   },

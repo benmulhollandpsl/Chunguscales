@@ -1,7 +1,7 @@
 // Every scale is a 12-bit number: bit i set means pitch class i (semitones above
 // the tonic) is in the scale. Bit 0 (the tonic) is always set, so scale numbers
 // are odd. Major = 0,2,4,5,7,9,11 = 2741. This is the same numbering Ian Ring's
-// scale catalogue uses, and it plays the role WolframTones' rule numbers play.
+// scale catalog uses, and it plays the role WolframTones' rule numbers play.
 
 export type Scale = {
   id: number

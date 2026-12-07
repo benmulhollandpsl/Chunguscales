@@ -11,7 +11,7 @@ type Props = {
   onToggle: (pc: number) => void
 }
 
-// Resolve a CSS colour variable (which may use light-dark()) to a value canvas understands.
+// Resolve a CSS color variable (which may use light-dark()) to a value canvas understands.
 const css = (name: string) => {
   const probe = document.createElement('span')
   probe.style.color = `var(${name})`

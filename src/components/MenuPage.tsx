@@ -248,7 +248,7 @@ export function MenuPage(props: Props) {
                 ›
               </button>
             </div>
-            <div className="month" role="grid" aria-label="Days practised this month">
+            <div className="month" role="grid" aria-label="Days practiced this month">
               {['M', 'T', 'W', 'T', 'F', 'S', 'S'].map((d, i) => (
                 <span key={i} className="dow muted" aria-hidden>
                   {d}
@@ -318,7 +318,7 @@ export function MenuPage(props: Props) {
               <span style={{ width: `${(100 * covered) / Math.max(1, universe.length)}%` }} />
             </div>
             <span>
-              <strong>{covered}</strong> of {universe.length.toLocaleString()} {scope === 'named' ? 'named scales' : 'scales'} practised
+              <strong>{covered}</strong> of {universe.length.toLocaleString()} {scope === 'named' ? 'named scales' : 'scales'} practiced
             </span>
             <label>
               Show
@@ -342,7 +342,7 @@ export function MenuPage(props: Props) {
                         {st ? '✓' : ''}
                       </span>
                       <span className="nm">{scaleLabel(s)}</span>
-                      <span className="keys12" aria-label={st ? `${st.keys.size} of 12 keys` : 'not practised'}>
+                      <span className="keys12" aria-label={st ? `${st.keys.size} of 12 keys` : 'not practiced'}>
                         {Array.from({ length: 12 }, (_, k) => (
                           <i key={k} className={st?.keys.has(k) ? 'on' : ''} />
                         ))}
