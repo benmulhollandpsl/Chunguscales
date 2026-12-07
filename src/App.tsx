@@ -43,7 +43,7 @@ import {
   type Scale,
 } from './music/scales'
 import chungusLogo from './assets/chungus-logo.svg'
-import chungusTummy from './assets/chungus-tummy.webp'
+import chungusSprawl from './assets/chungus-sprawl.webp'
 import { APP_NAME, APP_TAGLINE } from './config'
 import { lilyPitch, midiName, noteName, pcName } from './music/spell'
 
@@ -632,8 +632,8 @@ export default function App() {
         />
       </aside>
       <figure className="band chungus-break">
-        <img src={chungusTummy} alt="Chungus the cat, curled up on a green mat, licking her tummy" width={800} height={411} loading="lazy" />
-        <figcaption>Chungus says: practise a little every day, then have a nice lie-down.</figcaption>
+        <img src={chungusSprawl} alt="Chungus the cat, sprawled out on her side with her tail in the air" width={900} height={504} loading="lazy" />
+        <figcaption>Chungus says: practise a little every day, then have a big sprawl.</figcaption>
       </figure>
       <footer className="band foot">
         Scales are numbered by their notes: add 2<sup>n</sup> for each note n semitones above the tonic (major = 2741).
