@@ -632,7 +632,7 @@ export default function App() {
         />
       </aside>
       <figure className="band chungus-break">
-        <img src={chungusSprawl} alt="Chungus the cat, sprawled out on her side with her tail in the air" width={900} height={504} loading="lazy" />
+        <img src={chungusSprawl} alt="Chungus the cat, sprawled out on her side with her tail in the air" width={900} height={470} loading="lazy" />
         <figcaption>Chungus says: practice a little every day, then have a big sprawl.</figcaption>
       </figure>
       <footer className="band foot">
