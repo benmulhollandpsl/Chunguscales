@@ -390,6 +390,8 @@ input[type='range'] { width: 100%; accent-color: var(--hot); height: 32px; }
 @media (prefers-reduced-motion: reduce) { .rec-dot { animation: none; } }
 
 /* Stylophone */
+.scales-link { background: light-dark(#ddf093, #3c4520); color: var(--ink); }
+.scales-link + .fish-link { margin-top: -6px; }
 .stylo-link { background: var(--peach); color: var(--ink); margin-top: -6px; }
 .stylo-body { display: grid; place-items: center; }
 .stylo {

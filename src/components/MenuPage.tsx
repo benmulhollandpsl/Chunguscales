@@ -28,6 +28,7 @@ type Props = {
   advanced: boolean
   setAdvanced: (on: boolean) => void
   onPick: (p: Pick) => void
+  onOpenScales: () => void
   onOpenFish: () => void
   onOpenStylo: () => void
   exportAll: () => string
@@ -147,6 +148,10 @@ export function MenuPage(props: Props) {
           <strong className="streak">{streak}</strong> day streak · {fmtMinutes(weekSec)} in the last 7 days
         </p>
       </div>
+      <button className="fish-link scales-link" onClick={props.onOpenScales}>
+        <strong>Scales</strong>
+        <span>Back to the scale generator, sheet music and exercises</span>
+      </button>
       <button className="fish-link" onClick={props.onOpenFish}>
         <strong>Catcha later Tuner Fish!</strong>
         <span>Record 8 bars blind, then check your tuning on playback</span>

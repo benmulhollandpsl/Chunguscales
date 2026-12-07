@@ -587,6 +587,11 @@ export default function App() {
           advanced={advanced}
           setAdvanced={setAdvanced}
           onPick={pick}
+          onOpenScales={() => {
+            setMenuOpen(false)
+            if (view !== 'main') location.hash = `scale-${scaleId}`
+            window.scrollTo({ top: 0, behavior: 'smooth' })
+          }}
           onOpenFish={() => {
             setMenuOpen(false)
             location.hash = 'tuner-fish'
