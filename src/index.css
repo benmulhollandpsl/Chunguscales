@@ -454,8 +454,8 @@ input[type='range'] { width: 100%; accent-color: var(--hot); height: 32px; }
 .theme-christmas .pad.white { color: #fff; box-shadow: 0 2px 0 #08170e, 0 0 0 1px rgba(0,0,0,.35) inset; }
 .theme-christmas .pad.white { background: linear-gradient(90deg, #b8303c, #e8505b 45%, #be3642); }
 .theme-christmas .pad.black { background: linear-gradient(90deg, #1f4a38, #3b7158 45%, #22503d); color: #fff; box-shadow: 0 2px 0 #08170e, 0 0 0 1px #08170e inset; }
-.theme-christmas .pad.on, .theme-christmas .whites .pad.on { background: linear-gradient(90deg, #d9a400, #ffd34d 45%, #d9a400); color: #3b2a00; }
-.theme-christmas .led { color: #ffd34d; }
+.theme-christmas .pad.on, .theme-christmas .whites .pad.on { background: linear-gradient(90deg, #aeb4bb, #f4f6f8 45%, #b7bdc4); color: #1e2a24; }
+.theme-christmas .led { color: #dfe3e7; }
 .theme-christmas .round, .theme-christmas select { background: #1f4a30; border-color: #2f6b45; }
 .theme-christmas .fx-pad { background: linear-gradient(180deg, #f4f6f8, #c9ced4 45%, #9ea5ad 55%, #dfe3e7); color: #1e2a24; border: 0; box-shadow: 0 3px 0 #5f666e, 0 0 0 1px #7d848c inset; }
 
