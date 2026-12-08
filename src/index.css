@@ -469,6 +469,7 @@ input[type='range'] { width: 100%; accent-color: var(--hot); height: 32px; }
 .theme-halloween .led { color: #86d94a; }
 .theme-halloween .round, .theme-halloween select { background: #2f1d3c; border-color: #4a2f5e; }
 .theme-halloween .fx-pad { background: linear-gradient(#ff9a3c, #d4620c); color: #1a0f05; border: 0; box-shadow: 0 3px 0 #6b2f00; }
+.theme-christmas .fx-pad + .fx-pad { background: linear-gradient(180deg, #4a8466, #2a5a44); color: #fff; box-shadow: 0 3px 0 #10261b, 0 0 0 1px #5f9a7c inset; }
 .theme-halloween .fx-pad + .fx-pad { background: linear-gradient(#86d94a, #4f9a22); box-shadow: 0 3px 0 #23470d; }
 
 /* Narrow screens: Chungus sits above the bubble-letter title so it fits beside the menu button */

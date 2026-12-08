@@ -48,41 +48,107 @@ const noiseBuffer = (c: AudioContext, seconds: number) => {
   return b
 }
 
-/** A shake of sleigh bells: a cluster of short, bright, inharmonic strikes. */
+/** A shake of sleigh bells: four quick shakes of many small bells, then a shimmer. */
 const jingle = (dest: AudioNode) => {
   const c = audio()
   const t0 = c.currentTime + 0.01
   const out = c.createGain()
-  out.gain.value = 0.5
+  out.gain.value = 0.45
   out.connect(dest)
-  for (let shake = 0; shake < 3; shake++) {
-    for (let i = 0; i < 5; i++) {
-      const t = t0 + shake * 0.16 + Math.random() * 0.07
-      const f = 2300 + Math.random() * 1400
-      for (const [ratio, level] of [[1, 0.5], [1.47, 0.3], [2.09, 0.22], [2.56, 0.12]]) {
-        const o = c.createOscillator()
-        o.frequency.value = f * ratio
-        const g = c.createGain()
-        g.gain.setValueAtTime(0, t)
-        g.gain.linearRampToValueAtTime(level * 0.18, t + 0.003)
-        g.gain.exponentialRampToValueAtTime(0.0001, t + 0.18 + Math.random() * 0.12)
-        o.connect(g).connect(out)
-        o.start(t)
-        o.stop(t + 0.35)
-      }
+  const strike = (t: number, f: number, level: number, ring: number) => {
+    const g = c.createGain()
+    g.gain.setValueAtTime(0, t)
+    g.gain.linearRampToValueAtTime(level, t + 0.002)
+    g.gain.exponentialRampToValueAtTime(0.0001, t + ring)
+    g.connect(out)
+    // small bells ring with clashing, inharmonic partials
+    for (const [ratio, lv] of [[1, 1], [1.51, 0.6], [2.13, 0.45], [2.74, 0.3], [3.4, 0.18]]) {
+      const o = c.createOscillator()
+      o.frequency.value = f * ratio
+      o.detune.value = (Math.random() - 0.5) * 20
+      const pg = c.createGain()
+      pg.gain.value = lv
+      o.connect(pg).connect(g)
+      o.start(t)
+      o.stop(t + ring + 0.05)
     }
-    // the rattle of the jingle balls
+  }
+  const shakes = 4
+  for (let s = 0; s < shakes; s++) {
+    const ts = t0 + s * 0.19 + (Math.random() - 0.5) * 0.02
+    for (let i = 0; i < 14; i++) {
+      const t = ts + Math.random() * 0.09
+      strike(t, 2600 + Math.random() * 2600, 0.035 + Math.random() * 0.03, 0.18 + Math.random() * 0.35)
+    }
+    // the jingle balls rattling inside
+    const n = c.createBufferSource()
+    n.buffer = noiseBuffer(c, 0.14)
+    const bp = c.createBiquadFilter()
+    bp.type = 'bandpass'
+    bp.frequency.value = 8500
+    bp.Q.value = 0.8
+    const g = c.createGain()
+    g.gain.setValueAtTime(0.0001, ts)
+    g.gain.linearRampToValueAtTime(0.16, ts + 0.01)
+    g.gain.exponentialRampToValueAtTime(0.0001, ts + 0.13)
+    n.connect(bp).connect(g).connect(out)
+    n.start(ts)
+  }
+  // a shimmering tail after the last shake
+  const tail = t0 + shakes * 0.19
+  for (let i = 0; i < 10; i++) strike(tail + Math.random() * 0.15, 3000 + Math.random() * 3500, 0.02, 0.9 + Math.random() * 0.6)
+}
+
+/** "Ho ho ho!": a deep, jolly voice through 'oh' vowel formants. */
+const hoHoHo = (dest: AudioNode) => {
+  const c = audio()
+  const t0 = c.currentTime + 0.02
+  const out = c.createGain()
+  out.gain.value = 1.1
+  out.connect(dest)
+  const syllables: [number, number, number][] = [
+    [0, 118, 0.22],
+    [0.3, 108, 0.22],
+    [0.6, 96, 0.42],
+  ]
+  for (const [at, pitch, len] of syllables) {
+    const t = t0 + at
+    // the breathy "h"
     const n = c.createBufferSource()
     n.buffer = noiseBuffer(c, 0.12)
-    const hp = c.createBiquadFilter()
-    hp.type = 'highpass'
-    hp.frequency.value = 6000
-    const g = c.createGain()
-    const t = t0 + shake * 0.16
-    g.gain.setValueAtTime(0.12, t)
-    g.gain.exponentialRampToValueAtTime(0.0001, t + 0.1)
-    n.connect(hp).connect(g).connect(out)
+    const hbp = c.createBiquadFilter()
+    hbp.type = 'bandpass'
+    hbp.frequency.value = 1100
+    hbp.Q.value = 0.7
+    const hg = c.createGain()
+    hg.gain.setValueAtTime(0.0001, t)
+    hg.gain.linearRampToValueAtTime(0.12, t + 0.03)
+    hg.gain.exponentialRampToValueAtTime(0.0001, t + 0.09)
+    n.connect(hbp).connect(hg).connect(out)
     n.start(t)
+    // the "oh"
+    const o = c.createOscillator()
+    o.type = 'sawtooth'
+    const v = t + 0.05
+    o.frequency.setValueAtTime(pitch * 1.06, v)
+    o.frequency.exponentialRampToValueAtTime(pitch * 0.9, v + len)
+    const g = c.createGain()
+    g.gain.setValueAtTime(0.0001, v)
+    g.gain.linearRampToValueAtTime(0.5, v + 0.03)
+    g.gain.setValueAtTime(0.5, v + len * 0.6)
+    g.gain.exponentialRampToValueAtTime(0.0001, v + len)
+    for (const [f, q, lv] of [[500, 5, 1], [850, 6, 0.5], [2500, 9, 0.06]]) {
+      const bp = c.createBiquadFilter()
+      bp.type = 'bandpass'
+      bp.frequency.value = f
+      bp.Q.value = q
+      const lg = c.createGain()
+      lg.gain.value = lv
+      o.connect(bp).connect(lg).connect(g)
+    }
+    g.connect(out)
+    o.start(v)
+    o.stop(v + len + 0.05)
   }
 }
 
@@ -161,7 +227,10 @@ const boo = (dest: AudioNode) => {
 }
 
 const FX: Record<'christmas' | 'halloween', { id: string; label: string; play: (d: AudioNode) => void }[]> = {
-  christmas: [{ id: 'jingle', label: '🔔 Jingle bells', play: jingle }],
+  christmas: [
+    { id: 'jingle', label: '🔔 Jingle bells', play: jingle },
+    { id: 'hohoho', label: '🎅 Ho ho ho!', play: hoHoHo },
+  ],
   halloween: [
     { id: 'shriek', label: '😱 Shriek', play: shriek },
     { id: 'boo', label: '👻 Boo!', play: boo },
