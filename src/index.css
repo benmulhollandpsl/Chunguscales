@@ -452,8 +452,8 @@ input[type='range'] { width: 100%; accent-color: var(--hot); height: 32px; }
 /* Christmas: candy red and pine green pads, gold when pressed */
 .stylo.theme-christmas { background: linear-gradient(#173d26, #0b2216); box-shadow: 0 1px 0 #2f6b45 inset, 0 24px 50px -24px rgba(0, 0, 0, 0.6); }
 .theme-christmas .pad.white { color: #fff; box-shadow: 0 2px 0 #08170e, 0 0 0 1px rgba(0,0,0,.35) inset; }
-.theme-christmas .pad.white { background: linear-gradient(90deg, #a51f2d, #e2424f 45%, #ad2331); }
-.theme-christmas .pad.black { background: linear-gradient(90deg, #17602e, #2f9b4c 45%, #196631); color: #fff; box-shadow: 0 2px 0 #08170e, 0 0 0 1px #08170e inset; }
+.theme-christmas .pad.white { background: linear-gradient(90deg, #b8303c, #e8505b 45%, #be3642); }
+.theme-christmas .pad.black { background: linear-gradient(90deg, #1f4a38, #3b7158 45%, #22503d); color: #fff; box-shadow: 0 2px 0 #08170e, 0 0 0 1px #08170e inset; }
 .theme-christmas .pad.on, .theme-christmas .whites .pad.on { background: linear-gradient(90deg, #d9a400, #ffd34d 45%, #d9a400); color: #3b2a00; }
 .theme-christmas .led { color: #ffd34d; }
 .theme-christmas .round, .theme-christmas select { background: #1f4a30; border-color: #2f6b45; }
