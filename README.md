@@ -21,7 +21,7 @@ Every scale we can generate, in every key, laid out for horn players. Inspired b
 - **Advanced mode**: quarter-tone scales (maqam presets or any degree ±¼ tone),
   quarter-tone notation, tuner targets in cents, and how to play quarter tones on
   sax, clarinet, trumpet, horn and trombone.
-- **Copy LilyPond**: the current exercise as LilyPond source, for the book.
+- **Download MusicXML**: the current exercise as a MusicXML file (written pitch, quarter tones kept) that opens in MuseScore, Sibelius, Dorico or Finale.
 
 ## Develop
 

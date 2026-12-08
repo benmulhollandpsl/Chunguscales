@@ -45,7 +45,8 @@ import {
 import chungusLogo from './assets/chungus-logo.svg'
 import chungusSprawl from './assets/chungus-sprawl.webp'
 import { APP_NAME, APP_TAGLINE } from './config'
-import { lilyPitch, midiName, noteName, pcName } from './music/spell'
+import { midiName, noteName, pcName } from './music/spell'
+import { toMusicXml } from './music/musicxml'
 
 const load = <T,>(k: string, d: T): T => {
   try {
@@ -256,19 +257,19 @@ export default function App() {
     setQt(cur)
   }
 
-  const copyLily = async () => {
-    const body = exercise.runs
-      .map((r) => r.notes.map((n, i) => lilyPitch(n) + (i === 0 ? '8' : '')).join(' '))
-      .join(' \\bar "|"\n  ')
-    const text = `% ${scaleLabel(scale)} (scale ${scale.id}) · ${exercise.title} · ${inst.name}\n{\n  \\clef ${inst.clef}\n  \\cadenzaOn\n  ${body} \\bar "|."\n}\n`
-    try {
-      await navigator.clipboard.writeText(text)
-      setCopied('LilyPond copied')
-    } catch {
-      setCopied('Copy was blocked by the browser')
-    }
+  const downloadXml = () => {
+    const title = `${kindNow === "slurs" ? "" : pcName(keyPc) + " "}${scaleLabel(scale)} · ${exercise.title}`
+    const xml = toMusicXml(exercise, inst, title)
+    const url = URL.createObjectURL(new Blob([xml], { type: 'application/vnd.recordare.musicxml+xml' }))
+    const a = document.createElement('a')
+    a.href = url
+    a.download = `chunguscales-${scale.id}-${kindNow}-${inst.id}.musicxml`.replace(/[^a-z0-9.-]+/gi, '-')
+    a.click()
+    setTimeout(() => URL.revokeObjectURL(url), 1000)
+    setCopied('MusicXML downloaded')
     setTimeout(() => setCopied(''), 2500)
   }
+
 
   const modes = modesOf(base.id)
   const guide = guideFor(inst.id)
@@ -441,7 +442,7 @@ export default function App() {
                 <input type="checkbox" checked={withClick} onChange={(e) => setWithClick(e.target.checked)} />
                 <span>Click</span>
               </label>
-              <button onClick={copyLily}>Copy LilyPond</button>
+              <button onClick={downloadXml}>Download MusicXML</button>
               <span className="muted" aria-live="polite">
                 {copied || `Written pitch for ${inst.name}`}
               </span>

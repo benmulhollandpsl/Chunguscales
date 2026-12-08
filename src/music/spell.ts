@@ -96,7 +96,7 @@ export const vexAccidental = (a: number) => ACC_VEX[String(a)] ?? 'n'
 export const spName = (s: Spelling) => LETTERS[s.letter] + accidental(s.alter)
 export const pcName = (pc: number) => spName(TONICS[((pc % 12) + 12) % 12][0])
 
-const octaveOf = (n: Note) => Math.floor((n.midi - n.sp.alter) / 12) - 1
+export const octaveOf = (n: Note) => Math.floor((n.midi - n.sp.alter) / 12) - 1
 
 /** VexFlow key string for staff position only (accidentals are added separately), e.g. "c/4". */
 export const vexKey = (n: Note) => LETTERS[n.sp.letter].toLowerCase() + '/' + octaveOf(n)
