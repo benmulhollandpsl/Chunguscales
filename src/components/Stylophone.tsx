@@ -22,18 +22,21 @@ type Voice = { oscs: OscillatorNode[]; gain: GainNode; midi: number; stop: () =>
 const KEYMAP = 'awsedftgyhujkolp;' // computer keys, from the lowest C
 
 // Seasonal looks. "Auto" follows the calendar: Halloween all of October,
-// Christmas from December 1 to January 6, classic chrome the rest of the year.
-type Theme = 'auto' | 'classic' | 'christmas' | 'halloween'
+// Thanksgiving all of November, Christmas from December 1 to January 6,
+// classic chrome the rest of the year.
+type Theme = 'auto' | 'classic' | 'christmas' | 'halloween' | 'thanksgiving'
 const THEMES: { id: Theme; name: string }[] = [
   { id: 'auto', name: 'Auto (by season)' },
   { id: 'classic', name: 'Classic chrome' },
   { id: 'christmas', name: 'Christmas' },
   { id: 'halloween', name: 'Halloween' },
+  { id: 'thanksgiving', name: 'Thanksgiving' },
 ]
 export const seasonFor = (d = new Date()): Exclude<Theme, 'auto'> => {
   const m = d.getMonth() + 1
   const day = d.getDate()
   if (m === 10) return 'halloween'
+  if (m === 11) return 'thanksgiving'
   if (m === 12 || (m === 1 && day <= 6)) return 'christmas'
   return 'classic'
 }
@@ -226,7 +229,76 @@ const boo = (dest: AudioNode) => {
   })
 }
 
-const FX: Record<'christmas' | 'halloween', { id: string; label: string; play: (d: AudioNode) => void }[]> = {
+/** A turkey gobble: a fast, warbling throat sound that tumbles downward, twice. */
+const gobble = (dest: AudioNode) => {
+  const c = audio()
+  const t0 = c.currentTime + 0.01
+  for (const [at, len] of [[0, 0.55], [0.7, 0.45]]) {
+    const t = t0 + at
+    const o = c.createOscillator()
+    o.type = 'sawtooth'
+    o.frequency.setValueAtTime(820, t)
+    o.frequency.linearRampToValueAtTime(980, t + 0.08)
+    o.frequency.exponentialRampToValueAtTime(420, t + len)
+    // the "gl-gl-gl" flutter: fast on/off chopping of the sound
+    const flutter = c.createOscillator()
+    flutter.type = 'square'
+    flutter.frequency.setValueAtTime(26, t)
+    flutter.frequency.linearRampToValueAtTime(18, t + len)
+    const fg = c.createGain()
+    fg.gain.value = 0.5
+    const amp = c.createGain()
+    amp.gain.value = 0.5
+    flutter.connect(fg).connect(amp.gain)
+    const bp = c.createBiquadFilter()
+    bp.type = 'bandpass'
+    bp.frequency.value = 1400
+    bp.Q.value = 2
+    const g = c.createGain()
+    g.gain.setValueAtTime(0.0001, t)
+    g.gain.linearRampToValueAtTime(0.5, t + 0.03)
+    g.gain.setValueAtTime(0.5, t + len * 0.7)
+    g.gain.exponentialRampToValueAtTime(0.0001, t + len)
+    o.connect(amp).connect(bp).connect(g).connect(dest)
+    ;[o, flutter].forEach((x) => {
+      x.start(t)
+      x.stop(t + len + 0.05)
+    })
+  }
+}
+
+/** Chopping on a cutting board: four woody knocks. */
+const chop = (dest: AudioNode) => {
+  const c = audio()
+  const t0 = c.currentTime + 0.01
+  for (let i = 0; i < 4; i++) {
+    const t = t0 + i * 0.22 + (Math.random() - 0.5) * 0.02
+    // the knife hitting wood
+    const n = c.createBufferSource()
+    n.buffer = noiseBuffer(c, 0.08)
+    const bp = c.createBiquadFilter()
+    bp.type = 'bandpass'
+    bp.frequency.value = 1100 + Math.random() * 300
+    bp.Q.value = 1.5
+    const ng = c.createGain()
+    ng.gain.setValueAtTime(0.7, t)
+    ng.gain.exponentialRampToValueAtTime(0.0001, t + 0.06)
+    n.connect(bp).connect(ng).connect(dest)
+    n.start(t)
+    // the board's hollow thump
+    const o = c.createOscillator()
+    o.frequency.setValueAtTime(190, t)
+    o.frequency.exponentialRampToValueAtTime(90, t + 0.08)
+    const og = c.createGain()
+    og.gain.setValueAtTime(0.6, t)
+    og.gain.exponentialRampToValueAtTime(0.0001, t + 0.1)
+    o.connect(og).connect(dest)
+    o.start(t)
+    o.stop(t + 0.12)
+  }
+}
+
+const FX: Record<'christmas' | 'halloween' | 'thanksgiving', { id: string; label: string; play: (d: AudioNode) => void }[]> = {
   christmas: [
     { id: 'jingle', label: '🔔 Jingle bells', play: jingle },
     { id: 'hohoho', label: '🎅 Ho ho ho!', play: hoHoHo },
@@ -234,6 +306,10 @@ const FX: Record<'christmas' | 'halloween', { id: string; label: string; play: (
   halloween: [
     { id: 'shriek', label: '😱 Shriek', play: shriek },
     { id: 'boo', label: '👻 Boo!', play: boo },
+  ],
+  thanksgiving: [
+    { id: 'gobble', label: '🦃 Gobble', play: gobble },
+    { id: 'chop', label: '🔪 Chop', play: chop },
   ],
 }
 
@@ -454,7 +530,7 @@ export function Stylophone({ a4, onBack }: { a4: number; onBack: () => void }) {
         <button className="back" onClick={onBack}>
           ‹ Back to scales
         </button>
-        <h1>Stylophone{theme === 'christmas' ? ' 🎄' : theme === 'halloween' ? ' 🎃' : ''}</h1>
+        <h1>Stylophone{theme === 'christmas' ? ' 🎄' : theme === 'halloween' ? ' 🎃' : theme === 'thanksgiving' ? ' 🦃' : ''}</h1>
         <p>Two octaves. Drag a finger along the pads like a stylus. Concert pitch.</p>
       </section>
 

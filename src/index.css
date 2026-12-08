@@ -478,3 +478,13 @@ input[type='range'] { width: 100%; accent-color: var(--hot); height: 32px; }
   .brand .logo { grid-row: auto; width: 104px; margin-bottom: 2px; }
   .top h1 { font-size: min(38px, 9.4vw); }
 }
+
+/* Thanksgiving: harvest gold pads, cranberry sharps, walnut case */
+.stylo.theme-thanksgiving { background: linear-gradient(#3b2618, #1e130b); box-shadow: 0 1px 0 #6b4a30 inset, 0 24px 50px -24px rgba(0, 0, 0, 0.7); }
+.theme-thanksgiving .pad.white { background: linear-gradient(90deg, #c98a2e, #f0b85a 45%, #cf9133); color: #3b2210; box-shadow: 0 2px 0 #140c06, 0 0 0 1px rgba(0,0,0,.3) inset; }
+.theme-thanksgiving .pad.black { background: linear-gradient(90deg, #6e1a26, #9c2b3a 45%, #741c29); color: #fbe3c0; box-shadow: 0 2px 0 #140c06, 0 0 0 1px #140c06 inset; }
+.theme-thanksgiving .pad.on { background: linear-gradient(90deg, #b5541f, #e8783a 45%, #b5541f); color: #fff; }
+.theme-thanksgiving .led { color: #f0b85a; }
+.theme-thanksgiving .round, .theme-thanksgiving select { background: #4a3020; border-color: #6b4a30; }
+.theme-thanksgiving .fx-pad { background: linear-gradient(#b5541f, #8a3c14); color: #fff; border: 0; box-shadow: 0 3px 0 #4a1f08; }
+.theme-thanksgiving .fx-pad + .fx-pad { background: linear-gradient(#8a6a4a, #5e4530); box-shadow: 0 3px 0 #2e2014; }
