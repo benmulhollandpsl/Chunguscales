@@ -47,6 +47,7 @@ import chungusSprawl from './assets/chungus-sprawl.webp'
 import { APP_NAME, APP_TAGLINE } from './config'
 import { midiName, noteName, pcName } from './music/spell'
 import { toMusicXml } from './music/musicxml'
+import { saveText } from './music/save'
 
 const load = <T,>(k: string, d: T): T => {
   try {
@@ -257,17 +258,13 @@ export default function App() {
     setQt(cur)
   }
 
-  const downloadXml = () => {
-    const title = `${kindNow === "slurs" ? "" : pcName(keyPc) + " "}${scaleLabel(scale)} · ${exercise.title}`
+  const downloadXml = async () => {
+    const title = `${kindNow === 'slurs' ? '' : pcName(keyPc) + ' '}${scaleLabel(scale)} · ${exercise.title}`
     const xml = toMusicXml(exercise, inst, title)
-    const url = URL.createObjectURL(new Blob([xml], { type: 'application/vnd.recordare.musicxml+xml' }))
-    const a = document.createElement('a')
-    a.href = url
-    a.download = `chunguscales-${scale.id}-${kindNow}-${inst.id}.musicxml`.replace(/[^a-z0-9.-]+/gi, '-')
-    a.click()
-    setTimeout(() => URL.revokeObjectURL(url), 1000)
-    setCopied('MusicXML downloaded')
-    setTimeout(() => setCopied(''), 2500)
+    const name = `chunguscales-${scale.id}-${kindNow}-${inst.id}.musicxml`.replace(/[^a-z0-9.-]+/gi, '-')
+    const msg = await saveText(name, xml, 'application/vnd.recordare.musicxml+xml')
+    setCopied(msg === 'Downloaded' ? 'MusicXML downloaded' : msg)
+    setTimeout(() => setCopied(''), 4000)
   }
 
 

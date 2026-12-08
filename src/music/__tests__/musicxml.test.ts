@@ -24,3 +24,12 @@ describe("MusicXML export", () => {
     expect(xml).toContain("quarter-flat");
   });
 });
+
+describe('zip for the preview', () => {
+  it('stores the file with a correct header and size', async () => {
+    const { zipOne } = await import('../save')
+    const z = zipOne('a.musicxml', '<x/>')
+    expect(new DataView(z.buffer).getUint32(0, true)).toBe(0x04034b50)
+    expect(z.length).toBe(30 + 10 + 4 + 46 + 10 + 22)
+  })
+})
