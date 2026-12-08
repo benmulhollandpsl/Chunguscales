@@ -21,6 +21,153 @@ type Voice = { oscs: OscillatorNode[]; gain: GainNode; midi: number; stop: () =>
 
 const KEYMAP = 'awsedftgyhujkolp;' // computer keys, from the lowest C
 
+// Seasonal looks. "Auto" follows the calendar: Halloween all of October,
+// Christmas from December 1 to January 6, classic chrome the rest of the year.
+type Theme = 'auto' | 'classic' | 'christmas' | 'halloween'
+const THEMES: { id: Theme; name: string }[] = [
+  { id: 'auto', name: 'Auto (by season)' },
+  { id: 'classic', name: 'Classic chrome' },
+  { id: 'christmas', name: 'Christmas' },
+  { id: 'halloween', name: 'Halloween' },
+]
+export const seasonFor = (d = new Date()): Exclude<Theme, 'auto'> => {
+  const m = d.getMonth() + 1
+  const day = d.getDate()
+  if (m === 10) return 'halloween'
+  if (m === 12 || (m === 1 && day <= 6)) return 'christmas'
+  return 'classic'
+}
+const THEME_KEY = 'chunguscales:stylo-theme'
+
+// Sound-effect pads ---------------------------------------------------------
+
+const noiseBuffer = (c: AudioContext, seconds: number) => {
+  const b = c.createBuffer(1, Math.ceil(c.sampleRate * seconds), c.sampleRate)
+  const d = b.getChannelData(0)
+  for (let i = 0; i < d.length; i++) d[i] = Math.random() * 2 - 1
+  return b
+}
+
+/** A shake of sleigh bells: a cluster of short, bright, inharmonic strikes. */
+const jingle = (dest: AudioNode) => {
+  const c = audio()
+  const t0 = c.currentTime + 0.01
+  const out = c.createGain()
+  out.gain.value = 0.5
+  out.connect(dest)
+  for (let shake = 0; shake < 3; shake++) {
+    for (let i = 0; i < 5; i++) {
+      const t = t0 + shake * 0.16 + Math.random() * 0.07
+      const f = 2300 + Math.random() * 1400
+      for (const [ratio, level] of [[1, 0.5], [1.47, 0.3], [2.09, 0.22], [2.56, 0.12]]) {
+        const o = c.createOscillator()
+        o.frequency.value = f * ratio
+        const g = c.createGain()
+        g.gain.setValueAtTime(0, t)
+        g.gain.linearRampToValueAtTime(level * 0.18, t + 0.003)
+        g.gain.exponentialRampToValueAtTime(0.0001, t + 0.18 + Math.random() * 0.12)
+        o.connect(g).connect(out)
+        o.start(t)
+        o.stop(t + 0.35)
+      }
+    }
+    // the rattle of the jingle balls
+    const n = c.createBufferSource()
+    n.buffer = noiseBuffer(c, 0.12)
+    const hp = c.createBiquadFilter()
+    hp.type = 'highpass'
+    hp.frequency.value = 6000
+    const g = c.createGain()
+    const t = t0 + shake * 0.16
+    g.gain.setValueAtTime(0.12, t)
+    g.gain.exponentialRampToValueAtTime(0.0001, t + 0.1)
+    n.connect(hp).connect(g).connect(out)
+    n.start(t)
+  }
+}
+
+/** A ghostly shriek: a wailing sawtooth that swoops up and falls away. */
+const shriek = (dest: AudioNode) => {
+  const c = audio()
+  const t = c.currentTime + 0.01
+  const o = c.createOscillator()
+  o.type = 'sawtooth'
+  o.frequency.setValueAtTime(700, t)
+  o.frequency.exponentialRampToValueAtTime(2100, t + 0.25)
+  o.frequency.exponentialRampToValueAtTime(1500, t + 0.7)
+  o.frequency.exponentialRampToValueAtTime(500, t + 1.2)
+  const lfo = c.createOscillator()
+  lfo.frequency.value = 9
+  const depth = c.createGain()
+  depth.gain.value = 60
+  lfo.connect(depth).connect(o.frequency)
+  const bp = c.createBiquadFilter()
+  bp.type = 'bandpass'
+  bp.frequency.value = 1800
+  bp.Q.value = 1.2
+  const g = c.createGain()
+  g.gain.setValueAtTime(0, t)
+  g.gain.linearRampToValueAtTime(0.35, t + 0.06)
+  g.gain.setValueAtTime(0.35, t + 0.6)
+  g.gain.exponentialRampToValueAtTime(0.0001, t + 1.25)
+  o.connect(bp).connect(g).connect(dest)
+  const n = c.createBufferSource()
+  n.buffer = noiseBuffer(c, 1.2)
+  const ng = c.createGain()
+  ng.gain.setValueAtTime(0.05, t)
+  ng.gain.exponentialRampToValueAtTime(0.0001, t + 1.1)
+  n.connect(bp)
+  n.connect(ng).connect(dest)
+  ;[o, lfo, n].forEach((x) => x.start(t))
+  ;[o, lfo].forEach((x) => x.stop(t + 1.3))
+}
+
+/** "Boooo!": a low voice through 'oo' vowel formants, wobbling like a ghost. */
+const boo = (dest: AudioNode) => {
+  const c = audio()
+  const t = c.currentTime + 0.01
+  const o = c.createOscillator()
+  o.type = 'sawtooth'
+  o.frequency.setValueAtTime(150, t)
+  o.frequency.linearRampToValueAtTime(190, t + 0.35)
+  o.frequency.exponentialRampToValueAtTime(95, t + 1.3)
+  const lfo = c.createOscillator()
+  lfo.frequency.value = 5
+  const depth = c.createGain()
+  depth.gain.value = 8
+  lfo.connect(depth).connect(o.frequency)
+  const g = c.createGain()
+  g.gain.setValueAtTime(0, t)
+  g.gain.linearRampToValueAtTime(0.9, t + 0.12)
+  g.gain.setValueAtTime(0.9, t + 0.9)
+  g.gain.exponentialRampToValueAtTime(0.0001, t + 1.4)
+  // a soft "b" thump at the start
+  const thump = c.createGain()
+  thump.gain.setValueAtTime(0.0001, t)
+  for (const [f, q, level] of [[320, 6, 1], [800, 8, 0.35], [2400, 10, 0.05]]) {
+    const bp = c.createBiquadFilter()
+    bp.type = 'bandpass'
+    bp.frequency.value = f
+    bp.Q.value = q
+    const lv = c.createGain()
+    lv.gain.value = level
+    o.connect(bp).connect(lv).connect(g)
+  }
+  g.connect(dest)
+  ;[o, lfo].forEach((x) => {
+    x.start(t)
+    x.stop(t + 1.5)
+  })
+}
+
+const FX: Record<'christmas' | 'halloween', { id: string; label: string; play: (d: AudioNode) => void }[]> = {
+  christmas: [{ id: 'jingle', label: '🔔 Jingle bells', play: jingle }],
+  halloween: [
+    { id: 'shriek', label: '😱 Shriek', play: shriek },
+    { id: 'boo', label: '👻 Boo!', play: boo },
+  ],
+}
+
 const startVoice = (sound: string, midi: number, a4: number, vibrato: boolean, dest: AudioNode): Voice => {
   const c = audio()
   const f = midiToHz(midi, a4)
@@ -130,6 +277,17 @@ export function Stylophone({ a4, onBack }: { a4: number; onBack: () => void }) {
   const [vibrato, setVibrato] = useState(false)
   const [volume, setVolume] = useState(0.8)
   const [held, setHeld] = useState<number[]>([])
+  const [themePick, setThemePick] = useState<Theme>(() => (localStorage.getItem(THEME_KEY) as Theme) || 'auto')
+  useEffect(() => {
+    try {
+      localStorage.setItem(THEME_KEY, themePick)
+    } catch {
+      /* storage unavailable */
+    }
+  }, [themePick])
+  const theme = themePick === 'auto' ? seasonFor() : themePick
+  const fx = theme === 'classic' ? [] : FX[theme]
+  const [fxOn, setFxOn] = useState('')
   const voices = useRef(new Map<string, Voice>())
   const master = useRef<GainNode | null>(null)
   const opts = useRef({ sound, vibrato, a4 })
@@ -227,12 +385,12 @@ export function Stylophone({ a4, onBack }: { a4: number; onBack: () => void }) {
         <button className="back" onClick={onBack}>
           ‹ Back to scales
         </button>
-        <h1>Stylophone</h1>
+        <h1>Stylophone{theme === 'christmas' ? ' 🎄' : theme === 'halloween' ? ' 🎃' : ''}</h1>
         <p>Two octaves. Drag a finger along the pads like a stylus. Concert pitch.</p>
       </section>
 
       <section className="band stylo-body">
-        <div className="stylo">
+        <div className={'stylo theme-' + theme}>
           <div className="stylo-top">
             <div className="oct">
               <button className="round" onClick={() => setOctave((o) => Math.max(1, o - 1))} disabled={octave <= 1} aria-label="Octave down">
@@ -254,6 +412,16 @@ export function Stylophone({ a4, onBack }: { a4: number; onBack: () => void }) {
                 {SOUNDS.map((s) => (
                   <option key={s.id} value={s.id}>
                     {s.name}
+                  </option>
+                ))}
+              </select>
+            </label>
+            <label>
+              Look
+              <select value={themePick} onChange={(e) => setThemePick(e.target.value as Theme)}>
+                {THEMES.map((t) => (
+                  <option key={t.id} value={t.id}>
+                    {t.name}
                   </option>
                 ))}
               </select>
@@ -301,6 +469,30 @@ export function Stylophone({ a4, onBack }: { a4: number; onBack: () => void }) {
               )}
             </div>
           </div>
+          {fx.length > 0 && (
+            <div className="fx-row">
+              {fx.map((f) => (
+                <button
+                  key={f.id}
+                  className={'fx-pad' + (fxOn === f.id ? ' on' : '')}
+                  onPointerDown={(e) => {
+                    e.preventDefault()
+                    f.play(out())
+                    setFxOn(f.id)
+                    window.setTimeout(() => setFxOn(''), 350)
+                  }}
+                  onKeyDown={(e) => {
+                    if (e.key === 'Enter' || e.key === ' ') {
+                      e.preventDefault()
+                      f.play(out())
+                    }
+                  }}
+                >
+                  {f.label}
+                </button>
+              ))}
+            </div>
+          )}
           <p className="muted small stylo-help">
             Computer keys: A W S E D F T G Y H U J K… play from the lowest C. Z and X move the octave.
           </p>

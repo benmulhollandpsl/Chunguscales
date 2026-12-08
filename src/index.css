@@ -440,6 +440,38 @@ input[type='range'] { width: 100%; accent-color: var(--hot); height: 32px; }
 }
 @media (hover: none) { .stylo-help { display: none; } }
 
+/* Sound-effect pads (seasonal looks) */
+.fx-row { display: flex; flex-wrap: wrap; gap: 10px; }
+.fx-pad {
+  flex: 1 1 160px; min-height: 56px; border-radius: 12px; font-size: 18px; font-weight: 800;
+  touch-action: manipulation; user-select: none; -webkit-user-select: none;
+  transition: transform 0.08s;
+}
+.fx-pad.on, .fx-pad:active { transform: scale(0.97); filter: brightness(1.2); }
+
+/* Christmas: candy red and pine green pads, gold when pressed */
+.stylo.theme-christmas { background: linear-gradient(#173d26, #0b2216); box-shadow: 0 1px 0 #2f6b45 inset, 0 24px 50px -24px rgba(0, 0, 0, 0.6); }
+.theme-christmas .pad.white { color: #fff; box-shadow: 0 2px 0 #08170e, 0 0 0 1px rgba(0,0,0,.35) inset; }
+.theme-christmas .whites .pad.white:nth-child(odd) { background: linear-gradient(90deg, #a51f2d, #e2424f 45%, #ad2331); }
+.theme-christmas .whites .pad.white:nth-child(even) { background: linear-gradient(90deg, #17602e, #2f9b4c 45%, #196631); }
+.theme-christmas .pad.black { background: linear-gradient(90deg, #e9e2cf, #fffaf0 45%, #e3dbc6); color: #7a1520; box-shadow: 0 2px 0 #08170e, 0 0 0 1px #08170e inset; }
+.theme-christmas .pad.on, .theme-christmas .whites .pad.on { background: linear-gradient(90deg, #d9a400, #ffd34d 45%, #d9a400); color: #3b2a00; }
+.theme-christmas .led { color: #ffd34d; }
+.theme-christmas .round, .theme-christmas select { background: #1f4a30; border-color: #2f6b45; }
+.theme-christmas .fx-pad { background: linear-gradient(#ffd34d, #e0a800); color: #3b2a00; border: 0; box-shadow: 0 3px 0 #8a6500; }
+
+/* Halloween: pumpkin orange and slime green pads, purple glow when pressed */
+.stylo.theme-halloween { background: linear-gradient(#24162f, #0e0814); box-shadow: 0 1px 0 #4a2f5e inset, 0 24px 50px -24px rgba(0, 0, 0, 0.7); }
+.theme-halloween .pad.white { color: #1a0f05; box-shadow: 0 2px 0 #050208, 0 0 0 1px rgba(0,0,0,.35) inset; }
+.theme-halloween .whites .pad.white:nth-child(odd) { background: linear-gradient(90deg, #d4620c, #ff9a3c 45%, #d9690f); }
+.theme-halloween .whites .pad.white:nth-child(even) { background: linear-gradient(90deg, #4f9a22, #86d94a 45%, #55a126); }
+.theme-halloween .pad.black { background: linear-gradient(90deg, #1b1022, #3a2448 45%, #1d1125); color: #ff9a3c; box-shadow: 0 2px 0 #000, 0 0 0 1px #000 inset; }
+.theme-halloween .pad.on, .theme-halloween .whites .pad.on { background: linear-gradient(90deg, #7a35c9, #b06cff 45%, #7a35c9); color: #fff; }
+.theme-halloween .led { color: #86d94a; }
+.theme-halloween .round, .theme-halloween select { background: #2f1d3c; border-color: #4a2f5e; }
+.theme-halloween .fx-pad { background: linear-gradient(#ff9a3c, #d4620c); color: #1a0f05; border: 0; box-shadow: 0 3px 0 #6b2f00; }
+.theme-halloween .fx-pad + .fx-pad { background: linear-gradient(#86d94a, #4f9a22); box-shadow: 0 3px 0 #23470d; }
+
 /* Narrow screens: Chungus sits above the bubble-letter title so it fits beside the menu button */
 @media (max-width: 600px) {
   .brand { grid-template-columns: 1fr; }
