@@ -91,7 +91,7 @@ label select, label input { color: var(--ink); }
   padding-block: 22px;
 }
 .brand { display: grid; grid-template-columns: auto 1fr; column-gap: 14px; align-items: center; }
-.brand .logo { grid-row: span 2; width: clamp(72px, 12vw, 116px); height: auto; }
+.brand .logo { grid-row: span 2; width: clamp(96px, 14vw, 150px); height: auto; }
 .chungus-break { margin: 0; display: grid; justify-items: center; gap: 8px; padding-block: 28px; }
 .chungus-break img { width: min(100%, 560px); height: auto; }
 .chungus-break figcaption { font-size: 14px; color: var(--muted); text-align: center; }
@@ -443,6 +443,6 @@ input[type='range'] { width: 100%; accent-color: var(--hot); height: 32px; }
 /* Narrow screens: Chungus sits above the bubble-letter title so it fits beside the menu button */
 @media (max-width: 600px) {
   .brand { grid-template-columns: 1fr; }
-  .brand .logo { grid-row: auto; width: 76px; margin-bottom: 2px; }
+  .brand .logo { grid-row: auto; width: 104px; margin-bottom: 2px; }
   .top h1 { font-size: min(38px, 9.4vw); }
 }

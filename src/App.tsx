@@ -278,7 +278,7 @@ export default function App() {
     <>
       <header className="band top">
         <div className="brand">
-          <img className="logo" src={chungusLogo} alt="" width={116} height={70} />
+          <img className="logo" src={chungusLogo} alt="" width={145} height={70} />
           <h1>{APP_NAME}</h1>
           <p>{APP_TAGLINE}</p>
         </div>
