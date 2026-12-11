@@ -28,6 +28,7 @@ import {
   INSTRUMENTS,
   LADDER_STEPS,
   type ExerciseKind,
+  type Clef,
 } from './music/exercises'
 import { GENERAL_RULE, guideFor } from './music/quarterToneGuide'
 import {
@@ -45,7 +46,7 @@ import {
 } from './music/scales'
 import chungusLogo from './assets/chungus-logo.svg'
 import chungusSprawl from './assets/chungus-sprawl.webp'
-import { APP_NAME, APP_TAGLINE } from './config'
+import { APP_NAME, taglineFor } from './config'
 import { midiName, noteName, pcName } from './music/spell'
 import { toMusicXml } from './music/musicxml'
 import { saveText } from './music/save'
@@ -94,6 +95,7 @@ export default function App() {
   const [bpm, setBpm] = useState<number>(() => load('bpm', 92))
   const [a4, setA4] = useState<number>(() => load('a4', 440))
   const [advanced, setAdvanced] = useState<boolean>(() => load('advanced', false))
+  const [clefPref, setClefPref] = useState<Clef | 'auto'>(() => load('clef', 'auto'))
   const [sizeFilter, setSizeFilter] = useState(0)
   const [smooth, setSmooth] = useState(false)
   const [namedOnly, setNamedOnly] = useState(true)
@@ -115,6 +117,7 @@ export default function App() {
   useEffect(() => save('kind', kind), [kind])
   useEffect(() => save('key', keyPc), [keyPc])
   useEffect(() => save('inst', instId), [instId])
+  useEffect(() => save('clef', clefPref), [clefPref])
   useEffect(() => save('step', ladderStep), [ladderStep])
   useEffect(() => save('bpm', bpm), [bpm])
   useEffect(() => save('a4', a4), [a4])
@@ -139,7 +142,9 @@ export default function App() {
     return () => window.removeEventListener('hashchange', on)
   })
 
-  const inst = INSTRUMENTS.find((i) => i.id === instId) ?? INSTRUMENTS[0]
+  const baseInst = INSTRUMENTS.find((i) => i.id === instId) ?? INSTRUMENTS[0]
+  // The clef picked in Settings changes only how the music is written, not the register.
+  const inst = useMemo(() => (clefPref === 'auto' ? baseInst : { ...baseInst, clef: clefPref }), [baseInst, clefPref])
   const base = getScale(scaleId)
   const scale: Scale = advanced && qt && qt.length === base.size ? withQuarterTones(base, qt) : base
   const quarter = hasQuarterTones(scale)
@@ -280,7 +285,7 @@ export default function App() {
         <div className="brand">
           <img className="logo" src={chungusLogo} alt="" width={145} height={70} />
           <h1>{APP_NAME}</h1>
-          <p>{APP_TAGLINE}</p>
+          <p>{taglineFor(inst.players)}</p>
         </div>
         <button
           className="menu-btn"
@@ -595,6 +600,8 @@ export default function App() {
           suggestion={suggestion}
           instId={instId}
           setInstId={setInstId}
+          clefPref={clefPref}
+          setClefPref={setClefPref}
           advanced={advanced}
           setAdvanced={setAdvanced}
           onPick={pick}
