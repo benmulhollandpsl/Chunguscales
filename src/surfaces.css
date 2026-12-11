@@ -9,9 +9,13 @@ body { background: light-dark(#85ced1, var(--bg)); }
   --faint: light-dark(#e3f4f5, #263f45);
 }
 .top {
-  background: light-dark(#1f2d3a, var(--band));
-  --band-ink: light-dark(#ffffff, #eefaf6);
+  background: light-dark(#1f2d3a, #0e1417);
+  --band-ink: #3ddc97;
+  border-bottom: 1px solid rgba(61, 220, 151, 0.18);
 }
+/* Glowing LCD-green title and tagline, to match the tuner and metronome. */
+.top h1 { --title-ink: #3ddc97; filter: drop-shadow(0 0 8px rgba(61, 220, 151, 0.45)); }
+.top p { color: #3ddc97; text-shadow: 0 0 6px rgba(61, 220, 151, 0.35); }
 .meter span, .mday.l3 { background: var(--aqua); }
 .scales-link { background: light-dark(#e3f4f5, #263f45); }
 .chungus-break figcaption { color: light-dark(#1f2d3a, var(--muted)); }
@@ -168,3 +172,4 @@ main > .generator { padding: clamp(16px, 2.6vw, 30px); border-bottom: 1px solid 
   .gen-buttons { flex-wrap: wrap; }
   .gen-buttons button { flex: 1 1 auto; min-width: max-content; padding-inline: 10px; }
 }
+.top .menu-btn { background: #0e1417; color: #3ddc97; border-color: rgba(61, 220, 151, 0.45); }
