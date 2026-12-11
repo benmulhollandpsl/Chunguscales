@@ -121,3 +121,10 @@ main > .generator { padding: clamp(16px, 2.6vw, 30px); border-bottom: 1px solid 
 }
 .site-foot .fine { font-size: 13px; color: #b9cbc7; margin: 0; }
 .site-foot .copy { font-size: 13px; color: #b9cbc7; margin: 0; padding-top: 14px; border-top: 1px solid rgba(255, 255, 255, 0.12); }
+
+/* On a phone the four generator buttons share one row; let them size to
+   their labels (and wrap if they must) so "Generate" isn't cut off. */
+@media (max-width: 720px) {
+  .gen-buttons { flex-wrap: wrap; }
+  .gen-buttons button { flex: 1 1 auto; min-width: max-content; padding-inline: 10px; }
+}
