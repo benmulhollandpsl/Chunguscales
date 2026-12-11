@@ -488,3 +488,31 @@ input[type='range'] { width: 100%; accent-color: var(--hot); height: 32px; }
 .theme-thanksgiving .round, .theme-thanksgiving select { background: #4a3020; border-color: #6b4a30; }
 .theme-thanksgiving .fx-pad { background: linear-gradient(#b5541f, #8a3c14); color: #fff; border: 0; box-shadow: 0 3px 0 #4a1f08; }
 .theme-thanksgiving .fx-pad + .fx-pad { background: linear-gradient(#8a6a4a, #5e4530); box-shadow: 0 3px 0 #2e2014; }
+
+/* Caturday: a cat keyboard. Cream paws with pink toe beans, tabby sharps
+   in Chungus's gray-brown, cat ears on the case, pink when pressed. */
+.stylo.theme-caturday {
+  position: relative; margin-top: 34px;
+  background: repeating-linear-gradient(100deg, transparent 0 46px, rgba(0, 0, 0, 0.12) 46px 58px), linear-gradient(#6f6253, #3f362d);
+  box-shadow: 0 1px 0 #8d7c68 inset, 0 24px 50px -24px rgba(0, 0, 0, 0.6);
+}
+.stylo.theme-caturday::before, .stylo.theme-caturday::after {
+  content: ''; position: absolute; top: -32px; width: 70px; height: 52px; z-index: 0;
+  background: linear-gradient(#6f6253, #6f6253); clip-path: polygon(50% 0, 100% 100%, 0 100%);
+}
+.stylo.theme-caturday::before { left: 8%; transform: rotate(-12deg); }
+.stylo.theme-caturday::after { right: 8%; transform: rotate(12deg); }
+.theme-caturday .pad.white {
+  color: #6b4b4b; box-shadow: 0 2px 0 #2a231d, 0 0 0 1px rgba(0,0,0,.2) inset;
+  padding-bottom: calc(min(70%, 44px) * 0.9 + 10px);
+  background: url("data:image/svg+xml,%3Csvg%20xmlns%3D%22http%3A//www.w3.org/2000/svg%22%20viewBox%3D%220%200%2040%2036%22%3E%3Cg%20fill%3D%22%23f4a3b4%22%3E%3Cellipse%20cx%3D%2220%22%20cy%3D%2226%22%20rx%3D%2211%22%20ry%3D%229%22/%3E%3Cellipse%20cx%3D%227%22%20cy%3D%2214%22%20rx%3D%224.2%22%20ry%3D%225.2%22/%3E%3Cellipse%20cx%3D%2215.5%22%20cy%3D%227%22%20rx%3D%224.2%22%20ry%3D%225.4%22/%3E%3Cellipse%20cx%3D%2224.5%22%20cy%3D%227%22%20rx%3D%224.2%22%20ry%3D%225.4%22/%3E%3Cellipse%20cx%3D%2233%22%20cy%3D%2214%22%20rx%3D%224.2%22%20ry%3D%225.2%22/%3E%3C/g%3E%3C/svg%3E") no-repeat 50% calc(100% - 8px) / min(70%, 44px) auto, linear-gradient(90deg, #ece4d8, #fffaf2 45%, #efe7db);
+}
+.theme-caturday .pad.black {
+  color: #fffaf2; box-shadow: 0 2px 0 #1d1813, 0 0 0 1px #1d1813 inset;
+  background: repeating-linear-gradient(180deg, transparent 0 14px, rgba(42, 36, 64, 0.45) 14px 19px), linear-gradient(90deg, #7d6d5b, #a08d77 45%, #82725f);
+}
+.theme-caturday .pad.on { background: linear-gradient(90deg, #ee7d98, #ffb3c6 45%, #ee7d98); color: #5a1f2e; }
+.theme-caturday .led { color: #ffb3c6; }
+.theme-caturday .round, .theme-caturday select { background: #544a3f; border-color: #8d7c68; }
+.theme-caturday .fx-pad { background: linear-gradient(#ffb3c6, #ee7d98); color: #5a1f2e; border: 0; box-shadow: 0 3px 0 #9b3d55; }
+.theme-caturday .fx-pad + .fx-pad { background: linear-gradient(#fffaf2, #e6dccd); color: #3f362d; box-shadow: 0 3px 0 #8d7c68; }

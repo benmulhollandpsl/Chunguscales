@@ -15,22 +15,24 @@ const SOUNDS: Sound[] = [
   { id: 'soft', name: 'Soft (triangle)' },
   { id: 'saw', name: 'Bright saw' },
   { id: 'square', name: 'Square chip' },
+  { id: 'meow', name: 'Meow 🐱' },
 ]
 
-type Voice = { oscs: OscillatorNode[]; gain: GainNode; midi: number; stop: () => void }
+type Voice = { oscs: OscillatorNode[]; gain: GainNode; midi: number; stop: () => void; retrigger?: () => void }
 
 const KEYMAP = 'awsedftgyhujkolp;' // computer keys, from the lowest C
 
 // Seasonal looks. "Auto" follows the calendar: Halloween all of October,
 // Thanksgiving all of November, Christmas from December 1 to January 6,
 // classic chrome the rest of the year.
-type Theme = 'auto' | 'classic' | 'christmas' | 'halloween' | 'thanksgiving'
+type Theme = 'auto' | 'classic' | 'christmas' | 'halloween' | 'thanksgiving' | 'caturday'
 const THEMES: { id: Theme; name: string }[] = [
   { id: 'auto', name: 'Auto (by season)' },
   { id: 'classic', name: 'Classic chrome' },
   { id: 'christmas', name: 'Christmas' },
   { id: 'halloween', name: 'Halloween' },
   { id: 'thanksgiving', name: 'Thanksgiving' },
+  { id: 'caturday', name: 'Caturday 🐱' },
 ]
 export const seasonFor = (d = new Date()): Exclude<Theme, 'auto'> => {
   const m = d.getMonth() + 1
@@ -298,7 +300,72 @@ const chop = (dest: AudioNode) => {
   }
 }
 
-const FX: Record<'christmas' | 'halloween' | 'thanksgiving', { id: string; label: string; play: (d: AudioNode) => void }[]> = {
+/** One "meow" for the pad, at a cat-sized pitch. */
+const meowFx = (dest: AudioNode) => {
+  const c = audio()
+  const t = c.currentTime + 0.01
+  const o = c.createOscillator()
+  o.type = 'sawtooth'
+  o.frequency.setValueAtTime(520, t)
+  o.frequency.linearRampToValueAtTime(700, t + 0.15)
+  o.frequency.exponentialRampToValueAtTime(430, t + 0.7)
+  const f = c.createBiquadFilter()
+  f.type = 'lowpass'
+  f.Q.value = 8
+  f.frequency.setValueAtTime(400, t)
+  f.frequency.exponentialRampToValueAtTime(2800, t + 0.12)
+  f.frequency.exponentialRampToValueAtTime(1000, t + 0.6)
+  const g = c.createGain()
+  g.gain.setValueAtTime(0.0001, t)
+  g.gain.linearRampToValueAtTime(0.35, t + 0.05)
+  g.gain.setValueAtTime(0.35, t + 0.45)
+  g.gain.exponentialRampToValueAtTime(0.0001, t + 0.75)
+  o.connect(f).connect(g).connect(dest)
+  o.start(t)
+  o.stop(t + 0.8)
+}
+
+/** A contented purr: a low rumble that pulses about 25 times a second. */
+const purr = (dest: AudioNode) => {
+  const c = audio()
+  const t = c.currentTime + 0.01
+  const len = 2.2
+  const n = c.createBufferSource()
+  n.buffer = noiseBuffer(c, len)
+  const lp = c.createBiquadFilter()
+  lp.type = 'lowpass'
+  lp.frequency.value = 380
+  const o = c.createOscillator()
+  o.type = 'sawtooth'
+  o.frequency.value = 52
+  const og = c.createGain()
+  og.gain.value = 0.25
+  const pulse = c.createGain()
+  pulse.gain.value = 0.5
+  const lfo = c.createOscillator()
+  lfo.frequency.value = 25
+  const depth = c.createGain()
+  depth.gain.value = 0.5
+  lfo.connect(depth).connect(pulse.gain)
+  const g = c.createGain()
+  g.gain.setValueAtTime(0.0001, t)
+  g.gain.linearRampToValueAtTime(1.4, t + 0.25)
+  g.gain.setValueAtTime(1.4, t + len - 0.5)
+  g.gain.exponentialRampToValueAtTime(0.0001, t + len)
+  // breathing in and out: a slow swell
+  const breath = c.createOscillator()
+  breath.frequency.value = 0.9
+  const bd = c.createGain()
+  bd.gain.value = 0.35
+  breath.connect(bd).connect(g.gain)
+  n.connect(lp)
+  o.connect(og).connect(lp)
+  lp.connect(pulse).connect(g).connect(dest)
+  ;[n, o, lfo, breath].forEach((x) => x.start(t))
+  ;[o, lfo, breath].forEach((x) => x.stop(t + len + 0.05))
+}
+
+const FX: Record<'christmas' | 'halloween' | 'thanksgiving' | 'caturday', { id: string; label: string; play: (d: AudioNode) => void }[]> = {
   christmas: [
     { id: 'jingle', label: '🔔 Jingle bells', play: jingle },
     { id: 'hohoho', label: '🎅 Ho ho ho!', play: hoHoHo },
@@ -310,6 +377,10 @@ const FX: Record<'christmas' | 'halloween' | 'thanksgiving', { id: string; label
   thanksgiving: [
     { id: 'gobble', label: '🦃 Gobble', play: gobble },
     { id: 'chop', label: '🔪 Chop', play: chop },
+  ],
+  caturday: [
+    { id: 'meow', label: '😺 Meow', play: meowFx },
+    { id: 'purr', label: '😻 Purr', play: purr },
   ],
 }
 
@@ -373,11 +444,33 @@ const startVoice = (sound: string, midi: number, a4: number, vibrato: boolean, d
       filter.frequency.value = 7000
       peak = 0.14
       break
+    case 'meow':
+      add('sawtooth', 1, 0.6)
+      add('square', 1, 0.25, 6)
+      filter.Q.value = 7
+      peak = 0.22
+      break
     default:
       add('square', 1, 0.7)
       filter.frequency.value = 8000
       peak = 0.12
   }
+  // "mee-OW": the mouth opens from a hum to "ee" to "ow", and the pitch lifts then settles
+  const meow = () => {
+    const t = c.currentTime
+    filter.frequency.cancelScheduledValues(t)
+    filter.frequency.setValueAtTime(380, t)
+    filter.frequency.exponentialRampToValueAtTime(2600, t + 0.1)
+    filter.frequency.exponentialRampToValueAtTime(1100, t + 0.42)
+    oscs.forEach((o) => {
+      const f0 = o.frequency.value
+      o.frequency.cancelScheduledValues(t)
+      o.frequency.setValueAtTime(f0, t)
+      o.frequency.linearRampToValueAtTime(f0 * 1.12, t + 0.12)
+      o.frequency.linearRampToValueAtTime(f0, t + 0.4)
+    })
+  }
+  if (sound === 'meow') meow()
   let lfo: OscillatorNode | null = null
   if (vibrato) {
     lfo = c.createOscillator()
@@ -397,6 +490,7 @@ const startVoice = (sound: string, midi: number, a4: number, vibrato: boolean, d
     oscs,
     gain,
     midi,
+    retrigger: sound === 'meow' ? meow : undefined,
     stop: () => {
       const t = c.currentTime
       gain.gain.cancelScheduledValues(t)
@@ -412,7 +506,14 @@ const glide = (v: Voice, midi: number, a4: number, sound: string) => {
   const base = midiToHz(midi, a4)
   const mults: Record<string, number[]> = { organ: [1, 2, 3, 4, 6], reed: [1, 2], flute: [1, 2] }
   const m = mults[sound] ?? v.oscs.map(() => 1)
-  v.oscs.forEach((o, i) => o.frequency.setTargetAtTime(base * (m[i] ?? 1), c.currentTime, 0.008))
+  if (v.retrigger) {
+    // each new pad gets its own meow
+    v.oscs.forEach((o) => {
+      o.frequency.cancelScheduledValues(c.currentTime)
+      o.frequency.value = base
+    })
+    v.retrigger()
+  } else v.oscs.forEach((o, i) => o.frequency.setTargetAtTime(base * (m[i] ?? 1), c.currentTime, 0.008))
   v.midi = midi
 }
 
@@ -431,6 +532,10 @@ export function Stylophone({ a4, onBack }: { a4: number; onBack: () => void }) {
     }
   }, [themePick])
   const theme = themePick === 'auto' ? seasonFor() : themePick
+  // the cat keyboard meows by default (you can still pick another sound)
+  useEffect(() => {
+    if (theme === 'caturday') setSound('meow')
+  }, [theme])
   const fx = theme === 'classic' ? [] : FX[theme]
   const [fxOn, setFxOn] = useState('')
   const voices = useRef(new Map<string, Voice>())
@@ -530,7 +635,7 @@ export function Stylophone({ a4, onBack }: { a4: number; onBack: () => void }) {
         <button className="back" onClick={onBack}>
           ‹ Back to scales
         </button>
-        <h1>Stylophone{theme === 'christmas' ? ' 🎄' : theme === 'halloween' ? ' 🎃' : theme === 'thanksgiving' ? ' 🦃' : ''}</h1>
+        <h1>Stylophone{theme === 'christmas' ? ' 🎄' : theme === 'halloween' ? ' 🎃' : theme === 'thanksgiving' ? ' 🦃' : theme === 'caturday' ? ' 🐱' : ''}</h1>
         <p>Two octaves. Drag a finger along the pads like a stylus. Concert pitch.</p>
       </section>
 
@@ -563,7 +668,10 @@ export function Stylophone({ a4, onBack }: { a4: number; onBack: () => void }) {
             </label>
             <label>
               Look
-              <select value={themePick} onChange={(e) => setThemePick(e.target.value as Theme)}>
+              <select
+                value={themePick}
+                onChange={(e) => setThemePick(e.target.value as Theme)}
+              >
                 {THEMES.map((t) => (
                   <option key={t.id} value={t.id}>
                     {t.name}
