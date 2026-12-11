@@ -4,6 +4,7 @@
 
 import type { Exercise, Instrument } from "./exercises";
 import { LETTERS, octaveOf, type Note } from "./spell";
+import { beamTag, loneLast } from "./beaming";
 
 const esc = (s: string) =>
   s
@@ -73,15 +74,12 @@ export function toMusicXml(
             ? `<accidental>${ACC[String(n.sp.alter)]}</accidental>`
             : "";
         shown.set(key, n.sp.alter);
-        const beam =
-          i % 2 === 1
-            ? '<beam number="1">end</beam>'
-            : i + 1 < chunk.length
-              ? '<beam number="1">begin</beam>'
-              : "";
-        body += `<note><pitch><step>${step}</step>${n.sp.alter ? `<alter>${n.sp.alter}</alter>` : ""}<octave>${oct}</octave></pitch><duration>1</duration><type>eighth</type>${acc}${beam}</note>`;
+        const beam = beamTag(i, chunk.length);
+        const quarter = loneLast(chunk.length) && i === chunk.length - 1;
+        body += `<note><pitch><step>${step}</step>${n.sp.alter ? `<alter>${n.sp.alter}</alter>` : ""}<octave>${oct}</octave></pitch><duration>${quarter ? 2 : 1}</duration><type>${quarter ? "quarter" : "eighth"}</type>${acc}${beam}</note>`;
       });
-      for (let r = chunk.length; r < PER_BAR; r++)
+      const used = chunk.length + (loneLast(chunk.length) ? 1 : 0);
+      for (let r = used; r < PER_BAR; r++)
         body += "<note><rest/><duration>1</duration><type>eighth</type></note>";
       bars.push(body);
     }

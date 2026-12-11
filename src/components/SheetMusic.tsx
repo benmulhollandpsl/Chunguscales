@@ -2,6 +2,7 @@ import { useEffect, useRef, useState } from 'react'
 import { Accidental, Annotation, Beam, Formatter, Fraction, Renderer, Stave, StaveNote, Voice } from 'vexflow/bravura'
 import type { Exercise } from '../music/exercises'
 import { vexAccidental, vexKey } from '../music/spell'
+import { loneLast } from '../music/beaming'
 
 type Props = { exercise: Exercise; clef: 'treble' | 'bass'; activeIndex: number }
 
@@ -48,7 +49,8 @@ export function SheetMusic({ exercise, clef, activeIndex }: Props) {
     type Seg = { notes: Exercise['runs'][number]['notes']; label: string; start: number }
     const segs: Seg[] = []
     let idx = 0
-    const maxPer = Math.max(4, Math.floor((usable - clefW - 20) / noteW))
+    // Whole bars only (8 eighths), so beam groups never break across a wrap.
+    const maxPer = Math.max(8, Math.floor((usable - clefW - 20) / noteW / 8) * 8)
     for (const r of exercise.runs) {
       for (let i = 0; i < r.notes.length; i += maxPer) {
         segs.push({ notes: r.notes.slice(i, i + maxPer), label: i === 0 ? r.label : '', start: idx + i })
@@ -81,9 +83,11 @@ export function SheetMusic({ exercise, clef, activeIndex }: Props) {
         // Accidentals: shown on every altered note; a natural is shown when the
         // same letter and octave was altered earlier in this segment.
         const seen = new Map<string, number>()
+        const lone = loneLast(seg.notes.length)
         const notes = seg.notes.map((n, i) => {
           const key = vexKey(n)
-          const sn = new StaveNote({ clef, keys: [key], duration: '8' })
+          const quarter = lone && i === seg.notes.length - 1
+          const sn = new StaveNote({ clef, keys: [key], duration: quarter ? 'q' : '8' })
           const prev = seen.get(key)
           if (n.sp.alter !== 0 || (prev !== undefined && prev !== 0)) {
             sn.addModifier(new Accidental(vexAccidental(n.sp.alter)), 0)
