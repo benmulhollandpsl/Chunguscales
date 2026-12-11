@@ -1,0 +1,59 @@
+/* 31-EDO keyboard */
+.edo-link { background: light-dark(#90e39a, #2f5234); color: var(--ink); margin-top: -6px; }
+.edo-body { display: grid; place-items: center; }
+.edo {
+  --k-ink: #2a2440;
+  width: 100%; max-width: 1100px; display: grid; gap: 14px;
+  padding: clamp(14px, 3vw, 28px); border-radius: 18px;
+  background: linear-gradient(#332c4d, #221d35); color: #f1eefb;
+  box-shadow: 0 1px 0 #4a4170 inset, 0 24px 50px -24px rgba(0, 0, 0, 0.6);
+}
+.edo label { color: #d6d1ea; }
+.edo select, .edo input[type='number'] { background: #3b3457; color: #f1eefb; border-color: #5a5180; }
+.edo button { background: #3b3457; color: #f1eefb; border-color: #5a5180; }
+.edo button:hover { border-color: #f1eefb; }
+.edo button.primary { background: var(--hot); border-color: var(--hot); color: #fff; }
+.edo-top { display: flex; flex-wrap: wrap; align-items: center; gap: 12px 22px; }
+.edo .oct small { color: #b3abd3; }
+.edo .round { width: 48px; height: 48px; font-size: 26px; }
+.edo .vol input { width: 110px; }
+
+.edo-readout {
+  display: flex; flex-wrap: wrap; align-items: baseline; gap: 4px 16px; min-height: 2.4em;
+  padding: 8px 14px; border-radius: 10px; background: #17132a; font-size: 15px; color: #d6d1ea;
+}
+.edo-readout strong { font-size: 24px; font-weight: 800; color: #fff; min-width: 3.2em; }
+.muted-dark { color: #9d95c0; }
+
+.hexes { width: 100%; height: auto; display: block; touch-action: none; user-select: none; -webkit-user-select: none; cursor: pointer; }
+.hex polygon { stroke: var(--k-ink); stroke-width: 0.06; transition: filter 0.06s; }
+.hex text { text-anchor: middle; dominant-baseline: middle; font-family: var(--text); font-weight: 800; fill: var(--k-ink); pointer-events: none; }
+.hex.natural polygon { fill: #fffaf3; }
+.hex.sharp polygon { fill: #9f9fed; }
+.hex.flat polygon { fill: #90e39a; }
+.hex.up polygon { fill: #f6d0b1; }
+.hex.down polygon { fill: #ddf093; }
+.hex.tonic polygon { stroke: var(--hot); stroke-width: 0.14; }
+.hex:hover polygon { filter: brightness(1.06); }
+.hex.on polygon { fill: var(--hot); }
+.hex.on text { fill: #fff; }
+
+.edo-legend { display: flex; flex-wrap: wrap; gap: 6px 16px; font-size: 13px; color: #d6d1ea; }
+.edo-legend span { display: inline-flex; align-items: center; gap: 6px; }
+.sw { width: 14px; height: 14px; border-radius: 3px; display: inline-block; border: 1px solid #17132a; }
+.sw.natural { background: #fffaf3; }
+.sw.sharp { background: #9f9fed; }
+.sw.flat { background: #90e39a; }
+.sw.up { background: #f6d0b1; }
+.sw.down { background: #ddf093; }
+
+.edo-sample { background: #2a2440; border-radius: 12px; padding: 10px 14px; display: grid; gap: 8px; }
+.edo-sample summary { cursor: pointer; }
+.edo-sample-row { display: flex; flex-wrap: wrap; align-items: center; gap: 10px 16px; }
+.edo-sample input[type='number'] { width: 7em; }
+.file-btn { position: relative; display: inline-flex; align-items: center; min-height: 40px; padding: 0 14px; border-radius: 10px; border: 1.5px solid #5a5180; background: #3b3457; cursor: pointer; color: #f1eefb !important; }
+.file-btn input { position: absolute; inset: 0; opacity: 0; cursor: pointer; }
+.edo-help { color: #b3abd3; }
+@media (max-width: 640px) {
+  .edo { padding: 12px; border-radius: 12px; }
+}
