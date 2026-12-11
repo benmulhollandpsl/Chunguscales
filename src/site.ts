@@ -6,5 +6,5 @@ export const CONTACT_EMAIL = 'Ben.mulholland.dev@gmail.com'
 export const SUPPORT_LINKS: { name: string; blurb: string; url: string }[] = [
   { name: 'Buy me a coffee', blurb: 'Keep the practice room open', url: '' },
   { name: 'Bandcamp', blurb: "Ben's music", url: '' },
-  { name: 'Linktree', blurb: 'Everything else', url: '' },
+  { name: 'Linktree', blurb: 'Everything else', url: 'https://linktr.ee/benmulholland' },
 ]
