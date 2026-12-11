@@ -50,19 +50,28 @@ main > .generator { padding: clamp(16px, 2.6vw, 30px); border-bottom: 1px solid 
 .tools > .panel { padding: clamp(16px, 2.2vw, 26px); }
 .paper { border-radius: 14px; box-shadow: inset 0 0 0 1px rgba(31, 45, 58, 0.08); }
 
-/* Tuner: a chunky rounded case with an extruded edge, tipped slightly in 3D.
-   TunerPanel sets --tilt from the scroll position. */
-.tuner-stage { perspective: 900px; padding-bottom: 10px; }
-.tuner {
+/* LCD displays (Ben, 2026-12-11): the tuner and metronome readouts sit in a
+   chunky aqua case with an extruded edge, around a dark glowing screen, and
+   tip slightly in 3D as they scroll past (useScrollTilt sets --tilt). Green
+   means in tune or on the beat, amber means off or the downbeat. */
+.lcd-stage { perspective: 900px; padding-bottom: 10px; }
+.lcd {
   --rim: light-dark(#85ced1, #2f6c73);
   --rim-edge: light-dark(#4f9ea3, #1d4a50);
+  --glow: #3ddc97;
+  --warn: #ffb547;
+  --lcd-text: #a6f0cf;
   border: 10px solid var(--rim);
   border-radius: 30px;
-  padding: 18px 18px 16px;
-  background: linear-gradient(180deg, light-dark(#ffffff, #33475a), light-dark(#eef7f8, #253644));
+  padding: 18px 20px 16px;
+  color: var(--lcd-text);
+  font-family: ui-monospace, 'SF Mono', Menlo, Consolas, 'Courier New', monospace;
+  background:
+    repeating-linear-gradient(0deg, rgba(0, 0, 0, 0.16) 0 1px, transparent 1px 3px),
+    radial-gradient(120% 140% at 50% 0%, #19332b 0%, #0d1916 70%);
   box-shadow:
-    inset 0 2px 0 light-dark(rgba(255, 255, 255, 0.9), rgba(255, 255, 255, 0.08)),
-    inset 0 -8px 16px light-dark(rgba(31, 45, 58, 0.08), rgba(0, 0, 0, 0.25)),
+    inset 0 0 0 2px #08100e,
+    inset 0 0 42px rgba(61, 220, 151, 0.12),
     0 3px 0 var(--rim-edge),
     0 9px 0 var(--rim-edge),
     0 calc(22px + var(--lift, 0px)) 38px -14px rgba(31, 45, 58, 0.5);
@@ -71,16 +80,47 @@ main > .generator { padding: clamp(16px, 2.6vw, 30px); border-bottom: 1px solid 
   transition: transform 140ms ease-out;
   will-change: transform;
 }
-.tuner .needle-track {
-  height: 40px;
-  border-radius: 12px;
-  border: 0;
-  box-shadow: inset 0 3px 6px rgba(31, 45, 58, 0.18), inset 0 -1px 0 rgba(255, 255, 255, 0.6);
-}
-.tuner .needle-track .needle { top: -6px; bottom: -6px; width: 6px; margin-left: -3px; border-radius: 3px; box-shadow: 0 2px 4px rgba(0, 0, 0, 0.3); }
+.lcd .muted { color: #6fbf9c; }
 @media (prefers-reduced-motion: reduce) {
-  .tuner { transform: none; transition: none; }
+  .lcd { transform: none; transition: none; }
 }
+
+/* tuner screen */
+.tuner.lcd { gap: 12px; }
+.lcd .needle-track {
+  height: 40px;
+  border-radius: 10px;
+  border: 0;
+  background: repeating-linear-gradient(90deg, rgba(61, 220, 151, 0.2) 0 2px, transparent 2px 12px), #0a1311;
+  box-shadow: inset 0 2px 6px rgba(0, 0, 0, 0.6);
+}
+.lcd .needle-track .zero { background: var(--glow); box-shadow: 0 0 8px var(--glow); }
+.lcd .needle-track .needle {
+  top: -6px; bottom: -6px; width: 6px; margin-left: -3px; border-radius: 3px;
+  background: #d9f7ea; box-shadow: 0 0 8px rgba(217, 247, 234, 0.8);
+}
+.tuner.lcd.off .needle { background: var(--warn); box-shadow: 0 0 10px var(--warn), 0 0 2px #fff; }
+.tuner.lcd.good .needle { background: var(--glow); box-shadow: 0 0 14px var(--glow), 0 0 2px #fff; }
+.lcd .readout strong { color: var(--glow); text-shadow: 0 0 10px rgba(61, 220, 151, 0.8); font-size: 52px; letter-spacing: 2px; }
+.tuner.lcd.off .readout strong, .tuner.lcd.off .cents { color: var(--warn); text-shadow: 0 0 8px rgba(255, 181, 71, 0.7); }
+.lcd .readout span { text-shadow: 0 0 6px rgba(61, 220, 151, 0.4); }
+
+/* metronome screen */
+.met-lcd { display: grid; gap: 14px; justify-items: start; }
+.met-lcd output { color: var(--lcd-text); font-size: 18px; }
+.met-lcd output strong {
+  font-size: 64px; line-height: 1; letter-spacing: 3px; font-weight: 700;
+  color: var(--glow); text-shadow: 0 0 12px rgba(61, 220, 151, 0.8);
+}
+.met-lcd .dots span {
+  width: 26px; height: 26px; border-radius: 50%;
+  background: rgba(61, 220, 151, 0.12);
+  box-shadow: inset 0 0 0 1px rgba(61, 220, 151, 0.35);
+}
+.met-lcd .dots span.lit { background: var(--glow); box-shadow: 0 0 14px var(--glow), 0 0 3px #fff; }
+.met-lcd .dots span.one.lit { background: var(--warn); box-shadow: 0 0 14px var(--warn), 0 0 3px #fff; }
+.panel .bpm { gap: 12px; }
+.panel .bpm input[type='range'] { flex: 1; }
 
 /* footer */
 .site-foot {

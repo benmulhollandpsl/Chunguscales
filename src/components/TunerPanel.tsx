@@ -2,6 +2,7 @@ import { useEffect, useRef, useState } from 'react'
 import { audio, detectPitch, startDrone } from '../audio/engine'
 import type { Instrument } from '../music/exercises'
 import { midiName } from '../music/spell'
+import { useScrollTilt } from './useScrollTilt'
 
 type Props = {
   inst: Instrument
@@ -110,39 +111,13 @@ export function TunerPanel({ inst, a4, setA4, quarterTones, onRunning }: Props) 
   const [octave, setOctave] = useState(0)
   const refBase = Math.ceil(inst.comfyLow / 12) * 12 + 12 * octave
 
-  // Tip the tuner a little as it scrolls past: top edge away when it sits low
-  // on the screen, toward you when it sits high.
-  const caseRef = useRef<HTMLDivElement>(null)
-  useEffect(() => {
-    const el = caseRef.current
-    if (!el || window.matchMedia('(prefers-reduced-motion: reduce)').matches) return
-    let raf = 0
-    const update = () => {
-      raf = 0
-      const r = el.getBoundingClientRect()
-      const vh = window.innerHeight || 1
-      const t = Math.max(-1, Math.min(1, (r.top + r.height / 2 - vh / 2) / (vh / 2)))
-      el.style.setProperty('--tilt', `${(t * 9).toFixed(2)}deg`)
-      el.style.setProperty('--lift', `${(-t * 8).toFixed(1)}px`)
-    }
-    const onScroll = () => {
-      if (!raf) raf = requestAnimationFrame(update)
-    }
-    update()
-    window.addEventListener('scroll', onScroll, { passive: true })
-    window.addEventListener('resize', onScroll)
-    return () => {
-      cancelAnimationFrame(raf)
-      window.removeEventListener('scroll', onScroll)
-      window.removeEventListener('resize', onScroll)
-    }
-  }, [])
+  const caseRef = useScrollTilt<HTMLDivElement>()
 
   return (
     <section className="panel" aria-labelledby="tun-h">
       <h2 id="tun-h">Tuner</h2>
-      <div className="tuner-stage">
-        <div ref={caseRef} className={'tuner' + (inTune ? ' good' : '')}>
+      <div className="lcd-stage">
+        <div ref={caseRef} className={'tuner lcd' + (inTune ? ' good' : reading ? ' off' : '')}>
           <div className="needle-track" aria-hidden>
             <span className="zero" />
             <span className="needle" style={{ left: `${50 + Math.max(-50, Math.min(50, cents))}%` }} />
@@ -151,9 +126,9 @@ export function TunerPanel({ inst, a4, setA4, quarterTones, onRunning }: Props) 
             {reading ? (
               <>
                 <strong>{midiName(reading.midi - inst.transpose)}</strong>
-                <span>
+                <span className="cents">
                   {cents > 0 ? '+' : ''}
-                  {cents} cents · written for {inst.name.split(' (')[0]}
+                  {cents} cents{inTune ? ' · in tune' : cents < 0 ? ' · flat' : ' · sharp'} · written for {inst.name.split(' (')[0]}
                 </span>
                 <span className="muted">
                   sounding {midiName(reading.midi)} · {reading.hz.toFixed(1)} Hz
