@@ -2,8 +2,8 @@
 VOICE: a confident practice-room tool, quick to read from a music stand.
 IDEA: a WolframTones-style generator: each scale is a row of 12 cells (its rule number) that grows into a grid of cells, beside an engraved page.
 PICTURE: the cell grid of the current exercise, with a playhead that runs across it.
-COLOR and TYPE: Ben's palette: periwinkle band, lime row bands, light-green tonics, peach chips, rose accent for the playhead; Grobold (stand-in Sniglet, a bubble-letter font) for titles, Nunito for everything else.
-LAYOUT: periwinkle band header with a menu button for the practice log drawer, generator with grid full width, practice page beside the catalog, then metronome, tuner and settings.
+COLOR and TYPE: Ben's Mint & Coral palette: mint band, pale mint row bands, sunny-yellow tonics, soft coral chips, coral accent for the playhead; Grobold (stand-in Sniglet, a bubble-letter font) for titles, Nunito for everything else.
+LAYOUT: mint band header with a menu button for the practice log drawer, generator with grid full width, practice page beside the catalog, then metronome, tuner and settings.
 */
 :root {
   /* Titles: Grobold when available (installed locally, or added under
@@ -11,18 +11,18 @@ LAYOUT: periwinkle band header with a menu button for the practice log drawer, g
   --display: Grobold, Sniglet, Nunito, system-ui, sans-serif;
   --text: Nunito, system-ui, sans-serif;
   color-scheme: light dark;
-  /* palette: #9F9FED periwinkle, #90E39A green, #DDF093 lime, #F6D0B1 peach, #CE4760 rose */
-  --bg: light-dark(#fbf6f1, #121815);
-  --surface: light-dark(#ffffff, #1a221e);
-  --ink: light-dark(#14211b, #eaf1ec);
-  --muted: light-dark(#4f6159, #a5b8ae);
-  --line: light-dark(#e3d9cf, #33413a);
-  --brass: #90e39a;
-  --band: light-dark(#9f9fed, #4b4b8f);
-  --band-ink: light-dark(#0d1813, #f2f8f4);
-  --faint: light-dark(#eef7c4, #2a3220);
-  --peach: light-dark(#f6d0b1, #4a3a2c);
-  --hot: #ce4760;
+  /* palette (Mint & Coral): #8FD8C6 mint, #1F2D3A navy ink, #E2F4EF pale mint, #FFD166 sunny yellow, #FFD9C9 soft coral, #FF6B5B coral */
+  --bg: light-dark(#f6fbf9, #0f1a1f);
+  --surface: light-dark(#ffffff, #16242a);
+  --ink: light-dark(#1f2d3a, #e8f3f0);
+  --muted: light-dark(#56677a, #9fb4b0);
+  --line: light-dark(#d6e6e1, #2b3d42);
+  --brass: #ffd166;
+  --band: light-dark(#8fd8c6, #2c6b5e);
+  --band-ink: light-dark(#1f2d3a, #eefaf6);
+  --faint: light-dark(#e2f4ef, #1c3330);
+  --peach: light-dark(#ffd9c9, #4a3029);
+  --hot: #ff6b5b;
 }
 :root[data-theme='light'] { color-scheme: light; }
 :root[data-theme='dark'] { color-scheme: dark; }
@@ -146,7 +146,7 @@ label select, label input { color: var(--ink); }
 .rule .cell b { position: absolute; bottom: 2px; right: 4px; font-size: 10px; opacity: 0.6; font-weight: 500; }
 .rule .cell i { position: absolute; top: 1px; left: 3px; font-style: normal; font-size: 10px; color: var(--hot); font-weight: 800; }
 .rule .cell.on { background: var(--ink); color: var(--bg); border-color: var(--ink); }
-.rule .cell.on.tonic { background: var(--brass); border-color: var(--brass); color: #14211b; opacity: 1; }
+.rule .cell.on.tonic { background: var(--brass); border-color: var(--brass); color: #1f2d3a; opacity: 1; }
 .roll { overflow-x: auto; padding-bottom: 4px; }
 .roll canvas { display: block; }
 
@@ -288,7 +288,7 @@ input[type='range'] { width: 100%; accent-color: var(--hot); height: 32px; }
 .entries button { width: 100%; display: grid; grid-template-columns: minmax(0, 1.4fr) minmax(0, 1fr) auto; gap: 10px; text-align: left; font-size: 14px; }
 .coverage { display: flex; flex-wrap: wrap; gap: 10px 16px; align-items: center; margin-bottom: 10px; }
 .meter { width: 180px; height: 12px; border-radius: 6px; background: var(--line); overflow: hidden; }
-.meter span { display: block; height: 100%; background: #90e39a; }
+.meter span { display: block; height: 100%; background: #8fd8c6; }
 .checklist { list-style: none; padding: 0; margin: 0; max-height: 420px; overflow-y: auto; border-top: 1px solid var(--line); }
 .checklist button {
   width: 100%; display: grid; grid-template-columns: 1.4em minmax(0, 1fr) auto 7.5em; gap: 10px; align-items: center;
@@ -312,7 +312,7 @@ input[type='range'] { width: 100%; accent-color: var(--hot); height: 32px; }
 .top { align-items: center; flex-wrap: nowrap; }
 .menu-btn {
   flex: none; width: 48px; height: 48px; padding: 0; font-size: 24px; line-height: 1;
-  background: var(--surface); border-color: transparent; border-radius: 10px;
+  background: var(--surface); color: var(--ink); border-color: transparent; border-radius: 10px;
 }
 .scrim { position: fixed; inset: 0; background: rgba(10, 14, 12, 0.45); z-index: 20; }
 .drawer {
@@ -351,12 +351,12 @@ input[type='range'] { width: 100%; accent-color: var(--hot); height: 32px; }
 .month-head button { width: 44px; padding: 0; font-size: 20px; }
 .month { display: grid; grid-template-columns: repeat(7, minmax(0, 1fr)); gap: 4px; }
 .dow { text-align: center; font-size: 12px; }
-.mday { aspect-ratio: 1; min-height: 0; padding: 0; border: 0; border-radius: 8px; font-size: 14px; font-weight: 700; color: #14211b; }
+.mday { aspect-ratio: 1; min-height: 0; padding: 0; border: 0; border-radius: 8px; font-size: 14px; font-weight: 700; color: #1f2d3a; }
 .mday.l0 { background: var(--line); color: var(--ink); }
-.mday.l1 { background: #ddf093; }
-.mday.l2 { background: #b6ea96; }
-.mday.l3 { background: #90e39a; }
-.mday.l4 { background: #5fbf6b; }
+.mday.l1 { background: #d3f0e8; }
+.mday.l2 { background: #aee5d7; }
+.mday.l3 { background: #8fd8c6; }
+.mday.l4 { background: #4fb8a0; }
 .mday.is-today { box-shadow: inset 0 0 0 2px var(--hot); }
 .mday[aria-pressed='true'] { outline: 3px solid var(--ink); outline-offset: 1px; background-clip: padding-box; }
 .mday:disabled { opacity: 0.35; }
@@ -368,7 +368,7 @@ input[type='range'] { width: 100%; accent-color: var(--hot); height: 32px; }
 .best { font-weight: 700; white-space: nowrap; }
 .best.new { color: #fff; background: #3f9a4c; padding: 2px 10px; border-radius: 99px; }
 .settings-panel { display: grid; gap: 10px; max-width: 480px; }
-.mday[aria-pressed='true'] { color: #14211b; }
+.mday[aria-pressed='true'] { color: #1f2d3a; }
 .mday.l0[aria-pressed='true'] { color: var(--ink); background: var(--line); }
 
 /* Catcha later Tuner Fish! */
@@ -401,7 +401,7 @@ input[type='range'] { width: 100%; accent-color: var(--hot); height: 32px; }
 @media (prefers-reduced-motion: reduce) { .rec-dot { animation: none; } }
 
 /* Stylophone */
-.scales-link { background: light-dark(#ddf093, #3c4520); color: var(--ink); }
+.scales-link { background: light-dark(#e2f4ef, #1c3330); color: var(--ink); }
 .scales-link + .fish-link { margin-top: -6px; }
 .stylo-link { background: var(--peach); color: var(--ink); margin-top: -6px; }
 .stylo-body { display: grid; place-items: center; }
