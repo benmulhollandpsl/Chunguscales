@@ -110,29 +110,59 @@ export function TunerPanel({ inst, a4, setA4, quarterTones, onRunning }: Props) 
   const [octave, setOctave] = useState(0)
   const refBase = Math.ceil(inst.comfyLow / 12) * 12 + 12 * octave
 
+  // Tip the tuner a little as it scrolls past: top edge away when it sits low
+  // on the screen, toward you when it sits high.
+  const caseRef = useRef<HTMLDivElement>(null)
+  useEffect(() => {
+    const el = caseRef.current
+    if (!el || window.matchMedia('(prefers-reduced-motion: reduce)').matches) return
+    let raf = 0
+    const update = () => {
+      raf = 0
+      const r = el.getBoundingClientRect()
+      const vh = window.innerHeight || 1
+      const t = Math.max(-1, Math.min(1, (r.top + r.height / 2 - vh / 2) / (vh / 2)))
+      el.style.setProperty('--tilt', `${(t * 9).toFixed(2)}deg`)
+      el.style.setProperty('--lift', `${(-t * 8).toFixed(1)}px`)
+    }
+    const onScroll = () => {
+      if (!raf) raf = requestAnimationFrame(update)
+    }
+    update()
+    window.addEventListener('scroll', onScroll, { passive: true })
+    window.addEventListener('resize', onScroll)
+    return () => {
+      cancelAnimationFrame(raf)
+      window.removeEventListener('scroll', onScroll)
+      window.removeEventListener('resize', onScroll)
+    }
+  }, [])
+
   return (
     <section className="panel" aria-labelledby="tun-h">
       <h2 id="tun-h">Tuner</h2>
-      <div className={'tuner' + (inTune ? ' good' : '')}>
-        <div className="needle-track" aria-hidden>
-          <span className="zero" />
-          <span className="needle" style={{ left: `${50 + Math.max(-50, Math.min(50, cents))}%` }} />
-        </div>
-        <div className="readout" aria-live="polite">
-          {reading ? (
-            <>
-              <strong>{midiName(reading.midi - inst.transpose)}</strong>
-              <span>
-                {cents > 0 ? '+' : ''}
-                {cents} cents · written for {inst.name.split(' (')[0]}
-              </span>
-              <span className="muted">
-                sounding {midiName(reading.midi)} · {reading.hz.toFixed(1)} Hz
-              </span>
-            </>
-          ) : (
-            <span className="muted">{on ? 'Play a long tone…' : 'Start the tuner and play a long tone.'}</span>
-          )}
+      <div className="tuner-stage">
+        <div ref={caseRef} className={'tuner' + (inTune ? ' good' : '')}>
+          <div className="needle-track" aria-hidden>
+            <span className="zero" />
+            <span className="needle" style={{ left: `${50 + Math.max(-50, Math.min(50, cents))}%` }} />
+          </div>
+          <div className="readout" aria-live="polite">
+            {reading ? (
+              <>
+                <strong>{midiName(reading.midi - inst.transpose)}</strong>
+                <span>
+                  {cents > 0 ? '+' : ''}
+                  {cents} cents · written for {inst.name.split(' (')[0]}
+                </span>
+                <span className="muted">
+                  sounding {midiName(reading.midi)} · {reading.hz.toFixed(1)} Hz
+                </span>
+              </>
+            ) : (
+              <span className="muted">{on ? 'Play a long tone…' : 'Start the tuner and play a long tone.'}</span>
+            )}
+          </div>
         </div>
       </div>
       <div className="row">
