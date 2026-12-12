@@ -1,5 +1,5 @@
 import { useMemo, useState } from 'react'
-import { EXERCISES, INSTRUMENTS } from '../music/exercises'
+import { CLEFS, EXERCISES, INSTRUMENTS, type Clef } from '../music/exercises'
 import { ALL_SCALES, getScale, scaleLabel } from '../music/scales'
 import { pcName } from '../music/spell'
 import {
@@ -9,6 +9,7 @@ import {
   type RoutineItem,
   type TempoRecord,
 } from '../practice/extras'
+import { useAppearance, type Appearance } from '../appearance'
 import { byDay, byScale, fmtMinutes, today, type Entry } from '../practice/log'
 
 export type Pick = { scaleId?: number; keyPc?: number; kind?: string }
@@ -25,6 +26,8 @@ type Props = {
   suggestion: { scaleId: number; keyPc: number }
   instId: string
   setInstId: (id: string) => void
+  clefPref: Clef | 'auto'
+  setClefPref: (c: Clef | 'auto') => void
   advanced: boolean
   setAdvanced: (on: boolean) => void
   onPick: (p: Pick) => void
@@ -55,6 +58,7 @@ const nice = (day: string, opts: Intl.DateTimeFormatOptions = { weekday: 'long',
 
 /** The ☰ menu: daily routine, calendar, coverage, tempos, notes and settings. */
 export function MenuPage(props: Props) {
+  const [appearance, setAppearance] = useAppearance()
   const { log, tempos, notes, suggestion, onPick } = props
   const [tab, setTab] = useState<Tab>('today')
   const [day, setDay] = useState(today())
@@ -428,6 +432,27 @@ export function MenuPage(props: Props) {
             </select>
           </label>
           <p className="muted small">Music is written in {instName(props.instId)}&rsquo;s key and comfortable range.</p>
+          <label className="stacked">
+            Clef
+            <select value={props.clefPref} onChange={(e) => props.setClefPref(e.target.value as Clef | 'auto')}>
+              <option value="auto">
+                Instrument&rsquo;s usual ({CLEFS.find((c) => c.id === INSTRUMENTS.find((i) => i.id === props.instId)?.clef)?.name})
+              </option>
+              {CLEFS.map((c) => (
+                <option key={c.id} value={c.id}>
+                  {c.name}
+                </option>
+              ))}
+            </select>
+          </label>
+          <label className="stacked">
+            Appearance
+            <select value={appearance} onChange={(e) => setAppearance(e.target.value as Appearance)}>
+              <option value="auto">Auto (match my device)</option>
+              <option value="light">Light</option>
+              <option value="dark">Dark</option>
+            </select>
+          </label>
           <label className="switch">
             <input type="checkbox" checked={props.advanced} onChange={(e) => props.setAdvanced(e.target.checked)} />
             <span>Advanced (quarter tones)</span>

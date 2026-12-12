@@ -2,7 +2,8 @@ import { useEffect, useMemo, useRef, useState } from 'react'
 import { audio, playSequence, type Playback } from './audio/engine'
 import { MetronomePanel } from './components/MetronomePanel'
 import { MenuPage, type Pick } from './components/MenuPage'
-import { usePracticeLog } from './practice/log'
+import { doneCount, usePracticeLog } from './practice/log'
+import { DidIt } from './components/DidIt'
 import {
   DEFAULT_ROUTINE,
   recordTempo,
@@ -19,6 +20,8 @@ import { RuleGrid } from './components/RuleGrid'
 import { SheetMusic } from './components/SheetMusic'
 import { TunerPanel } from './components/TunerPanel'
 import { PrintSheet, printSheet } from './components/PrintSheet'
+import './surfaces.css'
+import { CONTACT_EMAIL, COPYRIGHT_HOLDER, SUPPORT_LINKS } from './site'
 import { TunerFish } from './components/TunerFish'
 import { Stylophone } from './components/Stylophone'
 import { Edo31 } from './components/Edo31'
@@ -29,6 +32,7 @@ import {
   INSTRUMENTS,
   LADDER_STEPS,
   type ExerciseKind,
+  type Clef,
 } from './music/exercises'
 import { GENERAL_RULE, guideFor } from './music/quarterToneGuide'
 import {
@@ -46,7 +50,7 @@ import {
 } from './music/scales'
 import chungusLogo from './assets/chungus-logo.svg'
 import chungusSprawl from './assets/chungus-sprawl.webp'
-import { APP_NAME, APP_TAGLINE } from './config'
+import { APP_NAME, taglineFor } from './config'
 import { midiName, noteName, pcName } from './music/spell'
 import { toMusicXml } from './music/musicxml'
 import { saveText } from './music/save'
@@ -95,6 +99,7 @@ export default function App() {
   const [bpm, setBpm] = useState<number>(() => load('bpm', 92))
   const [a4, setA4] = useState<number>(() => load('a4', 440))
   const [advanced, setAdvanced] = useState<boolean>(() => load('advanced', false))
+  const [clefPref, setClefPref] = useState<Clef | 'auto'>(() => load('clef', 'auto'))
   const [sizeFilter, setSizeFilter] = useState(0)
   const [smooth, setSmooth] = useState(false)
   const [namedOnly, setNamedOnly] = useState(true)
@@ -116,6 +121,7 @@ export default function App() {
   useEffect(() => save('kind', kind), [kind])
   useEffect(() => save('key', keyPc), [keyPc])
   useEffect(() => save('inst', instId), [instId])
+  useEffect(() => save('clef', clefPref), [clefPref])
   useEffect(() => save('step', ladderStep), [ladderStep])
   useEffect(() => save('bpm', bpm), [bpm])
   useEffect(() => save('a4', a4), [a4])
@@ -140,7 +146,9 @@ export default function App() {
     return () => window.removeEventListener('hashchange', on)
   })
 
-  const inst = INSTRUMENTS.find((i) => i.id === instId) ?? INSTRUMENTS[0]
+  const baseInst = INSTRUMENTS.find((i) => i.id === instId) ?? INSTRUMENTS[0]
+  // The clef picked in Settings changes only how the music is written, not the register.
+  const inst = useMemo(() => (clefPref === 'auto' ? baseInst : { ...baseInst, clef: clefPref }), [baseInst, clefPref])
   const base = getScale(scaleId)
   const scale: Scale = advanced && qt && qt.length === base.size ? withQuarterTones(base, qt) : base
   const quarter = hasQuarterTones(scale)
@@ -153,16 +161,14 @@ export default function App() {
   )
   const [metOn, setMetOn] = useState(false)
   const [tunerOn, setTunerOn] = useState(false)
-  const practice = usePracticeLog(
-    {
-      scaleId: base.id,
-      qt: quarter ? scale.qt!.join(',') : undefined,
-      kind: kindNow,
-      keyPc: kindNow === 'slurs' ? 0 : keyPc,
-      inst: inst.id,
-    },
-    active >= 0 || metOn || tunerOn,
-  )
+  const practiceItem = {
+    scaleId: base.id,
+    qt: quarter ? scale.qt!.join(',') : undefined,
+    kind: kindNow,
+    keyPc: kindNow === 'slurs' ? 0 : keyPc,
+    inst: inst.id,
+  }
+  const practice = usePracticeLog(practiceItem, active >= 0 || metOn || tunerOn)
   const [routineItems, setRoutineItems] = usePersisted<RoutineItem[]>(STORE_KEYS.routineItems, DEFAULT_ROUTINE)
   const [routineDone, setRoutineDone] = usePersisted<RoutineDone>(STORE_KEYS.routine, {})
   const [tempos, setTempos] = usePersisted<TempoRecord[]>(STORE_KEYS.tempos, [])
@@ -282,7 +288,7 @@ export default function App() {
         <div className="brand">
           <img className="logo" src={chungusLogo} alt="" width={145} height={70} />
           <h1>{APP_NAME}</h1>
-          <p>{APP_TAGLINE}</p>
+          <p>{taglineFor(inst.players)}</p>
         </div>
         <button
           className="menu-btn"
@@ -441,6 +447,7 @@ export default function App() {
               <button className="primary" onClick={active >= 0 ? stop : start}>
                 {active >= 0 ? 'Stop' : 'Play'}
               </button>
+              <DidIt count={doneCount(practice.log, practiceItem)} onDone={practice.markDone} />
               <span>
                 ♪ = {bpm * 2} (quarter = {bpm})
               </span>
@@ -600,6 +607,8 @@ export default function App() {
           suggestion={suggestion}
           instId={instId}
           setInstId={setInstId}
+          clefPref={clefPref}
+          setClefPref={setClefPref}
           advanced={advanced}
           setAdvanced={setAdvanced}
           onPick={pick}
@@ -653,9 +662,42 @@ export default function App() {
         <img src={chungusSprawl} alt="Chungus the cat, sprawled out on her side with her tail in the air" width={900} height={470} loading="lazy" />
         <figcaption>Chungus says: practice a little every day, then have a big sprawl.</figcaption>
       </figure>
-      <footer className="band foot">
-        Scales are numbered by their notes: add 2<sup>n</sup> for each note n semitones above the tonic (major = 2741).
-        The catalog holds every scale whose biggest gap is a major third or less.
+      <footer className="site-foot">
+        <div className="foot-grid">
+          <div>
+            <h2>Support Chunguscales</h2>
+            <p className="fine">The app is free. If it helps your practice, these keep it going.</p>
+            <div className="support">
+              {SUPPORT_LINKS.map((l) =>
+                l.url ? (
+                  <a key={l.name} href={l.url} target="_blank" rel="noopener">
+                    {l.name}
+                    <small>{l.blurb}</small>
+                  </a>
+                ) : (
+                  <span key={l.name} className="soon" title="Link coming soon">
+                    {l.name}
+                    <small>Coming soon</small>
+                  </span>
+                ),
+              )}
+            </div>
+          </div>
+          <div>
+            <h2>Questions, ideas or a bug?</h2>
+            <p className="fine">Leave a comment or ask for more info. Ben reads every one.</p>
+            <a className="contact-btn" href={`mailto:${CONTACT_EMAIL}?subject=${encodeURIComponent('Chunguscales')}`}>
+              Leave a comment
+            </a>
+          </div>
+        </div>
+        <p className="fine">
+          Scales are numbered by their notes: add 2<sup>n</sup> for each note n semitones above the tonic (major = 2741).
+          The catalog holds every scale whose biggest gap is a major third or less.
+        </p>
+        <p className="copy">
+          © {Math.max(2026, new Date().getFullYear())} {COPYRIGHT_HOLDER}. All rights reserved.
+        </p>
       </footer>
     </>
   )

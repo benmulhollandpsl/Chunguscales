@@ -1,0 +1,17 @@
+/* "Did it!" check-off (Ben, 2026-12-12): his Chungus logo with a pencil
+   floating at her front paw, ticking a box. */
+.did-it { display: inline-flex; align-items: center; gap: 8px; font-weight: 800; padding: 4px 12px 4px 8px; }
+.did-art { position: relative; display: inline-block; width: 86px; height: 30px; }
+.did-art img { position: absolute; left: 0; top: 1px; width: 58px; height: auto; }
+.did-pen { position: absolute; left: 32px; top: 17px; font-size: 13px; line-height: 1; transform: rotate(-10deg); font-family: 'Apple Color Emoji', 'Segoe UI Emoji', 'Noto Color Emoji', sans-serif; }
+.did-box {
+  position: absolute; left: 62px; top: 7px; width: 20px; height: 20px;
+  border: 2.5px solid #2a2440; border-radius: 5px; background: #fff;
+  display: grid; place-items: center; font-size: 17px; line-height: 1; color: #22b573; font-weight: 900;
+}
+.did-box.on { animation: did-pop 380ms ease-out; }
+.did-count { font-size: 13px; color: var(--muted); font-weight: 700; }
+.did-it.loved { border-color: #ff6b5b; }
+.did-it.loved .did-count::after { content: ' ♥'; color: #ff6b5b; }
+@keyframes did-pop { 0% { transform: scale(0.6); } 60% { transform: scale(1.25); } 100% { transform: scale(1); } }
+@media (prefers-reduced-motion: reduce) { .did-box.on { animation: none; } }

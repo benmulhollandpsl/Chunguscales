@@ -23,6 +23,12 @@ describe("MusicXML export", () => {
     expect(xml).toContain("<alter>-0.5</alter>");
     expect(xml).toContain("quarter-flat");
   });
+  it("writes the clef picked in Settings", () => {
+    const ex = buildExercise(getScale(2741), "scale", 0, horn);
+    expect(toMusicXml(ex, horn, "C")).toContain("<clef><sign>G</sign><line>2</line></clef>");
+    expect(toMusicXml(ex, { ...horn, clef: "alto" }, "C")).toContain("<clef><sign>C</sign><line>3</line></clef>");
+    expect(toMusicXml(ex, { ...horn, clef: "tenor" }, "C")).toContain("<clef><sign>C</sign><line>4</line></clef>");
+  });
 });
 
 describe('zip for the preview', () => {

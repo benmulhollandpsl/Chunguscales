@@ -1,5 +1,5 @@
 /* 31-EDO keyboard */
-.edo-link { background: light-dark(#90e39a, #2f5234); color: var(--ink); margin-top: -6px; }
+.edo-link { background: light-dark(#90e39a, #3c6342); color: var(--ink); margin-top: -6px; }
 .edo-body { display: grid; place-items: center; }
 .edo {
   --k-ink: #2a2440;

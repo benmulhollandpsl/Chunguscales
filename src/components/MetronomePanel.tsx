@@ -1,5 +1,6 @@
 import { useEffect, useRef, useState } from 'react'
 import { Metronome } from '../audio/engine'
+import { useScrollTilt } from './useScrollTilt'
 
 type Props = { bpm: number; setBpm: (n: number) => void; onRunning?: (on: boolean) => void }
 
@@ -10,6 +11,7 @@ export function MetronomePanel({ bpm, setBpm, onRunning }: Props) {
   const [beats, setBeats] = useState(4)
   const [sub, setSub] = useState(1)
   const [beat, setBeat] = useState(-1)
+  const caseRef = useScrollTilt<HTMLDivElement>()
   const taps = useRef<number[]>([])
 
   useEffect(() => {
@@ -49,29 +51,33 @@ export function MetronomePanel({ bpm, setBpm, onRunning }: Props) {
   return (
     <section className="panel" aria-labelledby="met-h">
       <h2 id="met-h">Metronome</h2>
+      <div className="lcd-stage">
+        <div ref={caseRef} className={'lcd met-lcd' + (running ? ' running' : '')}>
+          <output aria-live="polite">
+            <strong>{bpm}</strong> bpm
+          </output>
+          <div className="dots" aria-hidden>
+            {Array.from({ length: beats }, (_, i) => (
+              <span key={i} className={(i === beat ? 'lit' : '') + (i === 0 ? ' one' : '')} />
+            ))}
+          </div>
+        </div>
+      </div>
       <div className="bpm">
         <button className="round" onClick={() => setBpm(Math.max(30, bpm - 1))} aria-label="Slower">
           −
         </button>
-        <output aria-live="polite">
-          <strong>{bpm}</strong> bpm
-        </output>
+        <input
+          type="range"
+          min={30}
+          max={280}
+          value={bpm}
+          onChange={(e) => setBpm(+e.target.value)}
+          aria-label="Tempo in beats per minute"
+        />
         <button className="round" onClick={() => setBpm(Math.min(280, bpm + 1))} aria-label="Faster">
           +
         </button>
-      </div>
-      <input
-        type="range"
-        min={30}
-        max={280}
-        value={bpm}
-        onChange={(e) => setBpm(+e.target.value)}
-        aria-label="Tempo in beats per minute"
-      />
-      <div className="dots" aria-hidden>
-        {Array.from({ length: beats }, (_, i) => (
-          <span key={i} className={(i === beat ? 'lit' : '') + (i === 0 ? ' one' : '')} />
-        ))}
       </div>
       <div className="row">
         <button className="primary" onClick={toggle}>
