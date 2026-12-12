@@ -18,6 +18,7 @@ import {
 import { RuleGrid } from './components/RuleGrid'
 import { SheetMusic } from './components/SheetMusic'
 import { TunerPanel } from './components/TunerPanel'
+import { PrintSheet, printSheet } from './components/PrintSheet'
 import { TunerFish } from './components/TunerFish'
 import { Stylophone } from './components/Stylophone'
 import { Edo31 } from './components/Edo31'
@@ -260,8 +261,9 @@ export default function App() {
     setQt(cur)
   }
 
+  const sheetTitle = `${kindNow === 'slurs' ? '' : pcName(keyPc) + ' '}${scaleLabel(scale)} · ${exercise.title}`
   const downloadXml = async () => {
-    const title = `${kindNow === 'slurs' ? '' : pcName(keyPc) + ' '}${scaleLabel(scale)} · ${exercise.title}`
+    const title = sheetTitle
     const xml = toMusicXml(exercise, inst, title)
     const name = `chunguscales-${scale.id}-${kindNow}-${inst.id}.musicxml`.replace(/[^a-z0-9.-]+/gi, '-')
     const msg = await saveText(name, xml, 'application/vnd.recordare.musicxml+xml')
@@ -449,14 +451,17 @@ export default function App() {
                 <input type="checkbox" checked={withClick} onChange={(e) => setWithClick(e.target.checked)} />
                 <span>Click</span>
               </label>
+              <button onClick={printSheet}>Print</button>
               <button onClick={downloadXml}>Download MusicXML</button>
               <span className="muted" aria-live="polite">
                 {copied || `Written pitch for ${inst.name}`}
               </span>
             </div>
-            <div className="paper">
-              <SheetMusic exercise={exercise} clef={inst.clef} activeIndex={active} />
-            </div>
+            <PrintSheet title={sheetTitle} subtitle={`${inst.name} · written pitch · scale ${scale.id}`}>
+              <div className="paper">
+                <SheetMusic exercise={exercise} clef={inst.clef} activeIndex={active} />
+              </div>
+            </PrintSheet>
 
             {advanced && (
               <section className="advanced" aria-labelledby="adv-h">
