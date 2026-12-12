@@ -173,3 +173,17 @@ main > .generator { padding: clamp(16px, 2.6vw, 30px); border-bottom: 1px solid 
   .gen-buttons button { flex: 1 1 auto; min-width: max-content; padding-inline: 10px; }
 }
 .top .menu-btn { background: #0e1417; color: #3ddc97; border-color: rgba(61, 220, 151, 0.45); }
+
+/* Sub-pages (Stylophone, Tuner Fish, 31-EDO): the title sits right on the
+   aqua instead of a flat white strip, and Tuner Fish's panels become the same
+   white rounded cards as the home page. */
+main > .fish-head { background: none; border: 0; padding: 4px 4px 0; }
+.fish-head .back { background: var(--surface); }
+main > .fish-body,
+main > .fish-graph {
+  background: var(--surface);
+  border: 1px solid var(--card-line);
+  border-radius: var(--card-radius);
+  box-shadow: var(--card-shadow);
+  padding: clamp(16px, 2.6vw, 30px);
+}
