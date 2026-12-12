@@ -261,3 +261,39 @@ main > .fish-graph {
   box-shadow: var(--card-shadow);
   padding: clamp(16px, 2.6vw, 30px);
 }
+
+/* Drones get their own bordered box inside the tuner card (Ben, 2026-12-11). */
+.drones {
+  display: grid;
+  gap: 10px;
+  margin-top: 6px;
+  padding: 14px 16px 16px;
+  border: 2px solid var(--card-line);
+  border-radius: 14px;
+  background: var(--faint);
+}
+.drones h3 { margin: 0; }
+/* "⤵ Music" jumps down to the sheet music. */
+.to-music { font-weight: 700; }
+#sheet-music { scroll-margin-top: 12px; }
+/* Drone buttons: rounder, with a raised 3D edge that presses in when on. */
+.drones .refs { gap: 8px; }
+.drones .refs button {
+  border-radius: 12px;
+  min-height: 42px;
+  font-weight: 700;
+  background: linear-gradient(#fff, #eef6f6);
+  color: var(--ink);
+  border: 1px solid rgba(31, 45, 58, 0.18);
+  box-shadow: 0 3px 0 rgba(31, 45, 58, 0.22), 0 5px 10px -6px rgba(31, 45, 58, 0.4);
+  transition: transform 0.08s, box-shadow 0.08s;
+}
+.drones .refs button:active { transform: translateY(2px); box-shadow: 0 1px 0 rgba(31, 45, 58, 0.22); }
+.drones .refs button[aria-pressed='true'] {
+  background: linear-gradient(#2a3d4d, #1f2d3a);
+  color: #3ddc97;
+  border-color: #1f2d3a;
+  transform: translateY(2px);
+  box-shadow: inset 0 2px 4px rgba(0, 0, 0, 0.45), 0 1px 0 rgba(31, 45, 58, 0.22);
+}
+.drones .refs button:disabled { opacity: 0.45; }
