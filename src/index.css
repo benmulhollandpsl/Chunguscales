@@ -12,16 +12,16 @@ LAYOUT: mint band header with a menu button for the practice log drawer, generat
   --text: Nunito, system-ui, sans-serif;
   color-scheme: light dark;
   /* palette (Mint & Coral): #8FD8C6 mint, #1F2D3A navy ink, #E2F4EF pale mint, #FFD166 sunny yellow, #FFD9C9 soft coral, #FF6B5B coral */
-  --bg: light-dark(#f6fbf9, #0f1a1f);
-  --surface: light-dark(#ffffff, #16242a);
+  --bg: light-dark(#f6fbf9, #24343f);
+  --surface: light-dark(#ffffff, #2d3f4b);
   --ink: light-dark(#1f2d3a, #e8f3f0);
-  --muted: light-dark(#56677a, #9fb4b0);
-  --line: light-dark(#d6e6e1, #2b3d42);
+  --muted: light-dark(#56677a, #b3c6c2);
+  --line: light-dark(#d6e6e1, #45596a);
   --brass: #ffd166;
-  --band: light-dark(#8fd8c6, #2c6b5e);
+  --band: light-dark(#8fd8c6, #3a7f70);
   --band-ink: light-dark(#1f2d3a, #eefaf6);
-  --faint: light-dark(#e2f4ef, #1c3330);
-  --peach: light-dark(#ffd9c9, #4a3029);
+  --faint: light-dark(#e2f4ef, #2e4a4a);
+  --peach: light-dark(#ffd9c9, #5a3d36);
   --hot: #ff6b5b;
 }
 :root[data-theme='light'] { color-scheme: light; }
@@ -401,7 +401,7 @@ input[type='range'] { width: 100%; accent-color: var(--hot); height: 32px; }
 @media (prefers-reduced-motion: reduce) { .rec-dot { animation: none; } }
 
 /* Stylophone */
-.scales-link { background: light-dark(#e2f4ef, #1c3330); color: var(--ink); }
+.scales-link { background: light-dark(#e2f4ef, #2e4a4a); color: var(--ink); }
 .scales-link + .fish-link { margin-top: -6px; }
 .stylo-link { background: var(--peach); color: var(--ink); margin-top: -6px; }
 .stylo-body { display: grid; place-items: center; }
