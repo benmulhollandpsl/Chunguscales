@@ -157,6 +157,7 @@ export function TunerPanel({ inst, a4, setA4, quarterTones, onRunning }: Props) 
         </label>
       </div>
       {err && <p className="note">{err}</p>}
+      <div className="drones">
       <h3>Drones (written pitch)</h3>
       <p className="muted small">
         Tap up to {MAX_DRONES} notes to sound together.{' '}
@@ -196,6 +197,7 @@ export function TunerPanel({ inst, a4, setA4, quarterTones, onRunning }: Props) 
           <button onClick={stopAllDrones}>Stop all drones</button>
         </div>
       )}
+      </div>
     </section>
   )
 }

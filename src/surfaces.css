@@ -188,3 +188,18 @@ main > .fish-graph {
   box-shadow: var(--card-shadow);
   padding: clamp(16px, 2.6vw, 30px);
 }
+
+/* Drones get their own bordered box inside the tuner card (Ben, 2026-12-11). */
+.drones {
+  display: grid;
+  gap: 10px;
+  margin-top: 6px;
+  padding: 14px 16px 16px;
+  border: 2px solid var(--card-line);
+  border-radius: 14px;
+  background: var(--faint);
+}
+.drones h3 { margin: 0; }
+/* "⤵ Music" jumps down to the sheet music. */
+.to-music { font-weight: 700; }
+#sheet-music { scroll-margin-top: 12px; }

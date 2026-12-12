@@ -111,19 +111,21 @@ export function SheetMusic({ exercise, clef, activeIndex }: Props) {
         sx += w
       })
     })
-    if (layoutW > width) {
-      const svg = el.querySelector('svg')
-      if (svg) {
-        svg.setAttribute('viewBox', `0 0 ${layoutW} ${fullH}`)
-        svg.setAttribute('width', String(width))
-        svg.setAttribute('height', String(Math.round((fullH * width) / layoutW)))
-        svg.style.width = `${width}px`
-        svg.style.height = `${Math.round((fullH * width) / layoutW)}px`
-      }
-      // VexFlow also sizes the container; let it follow the page again.
-      el.style.width = ''
-      el.style.height = ''
+    // Always draw into a viewBox that fills the box's width, so the music can
+    // never be wider than its card. iPhone Safari grows an embedded page to fit
+    // anything too wide, which then kept the sheet from scaling down.
+    const svg = el.querySelector('svg')
+    if (svg) {
+      const h = Math.round((fullH * width) / layoutW)
+      svg.setAttribute('viewBox', `0 0 ${layoutW} ${fullH}`)
+      svg.setAttribute('width', String(width))
+      svg.setAttribute('height', String(h))
+      svg.style.width = '100%'
+      svg.style.height = 'auto'
     }
+    // VexFlow also sizes the container; let it follow the page again.
+    el.style.width = ''
+    el.style.height = ''
   }, [exercise, clef, width, fontsReady])
 
   useEffect(() => {

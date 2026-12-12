@@ -177,7 +177,7 @@ label select, label input { color: var(--ink); }
   box-shadow: 0 1px 0 var(--line), 0 10px 30px -18px rgba(0, 0, 0, 0.35);
   padding: 8px 4px;
 }
-.sheet { min-height: 160px; width: 100%; }
+.sheet { min-height: 160px; width: 100%; max-width: 100%; overflow: hidden; contain: inline-size; }
 .sheet svg { display: block; }
 .sheet .playing path, .sheet .playing { fill: var(--hot); stroke: var(--hot); }
 

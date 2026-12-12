@@ -363,6 +363,13 @@ export default function App() {
               </p>
             </div>
             <div className="gen-buttons">
+              <button
+                className="to-music"
+                onClick={() => document.getElementById('sheet-music')?.scrollIntoView({ behavior: 'smooth', block: 'start' })}
+                title="Jump down to the sheet music"
+              >
+                ⤵ Music
+              </button>
               <button onClick={() => step(-1)} aria-label="Previous scale">
                 ‹ Prev
               </button>
@@ -465,7 +472,7 @@ export default function App() {
               </span>
             </div>
             <PrintSheet title={sheetTitle} subtitle={`${inst.name} · written pitch · scale ${scale.id}`}>
-              <div className="paper">
+              <div className="paper" id="sheet-music">
                 <SheetMusic exercise={exercise} clef={inst.clef} activeIndex={active} />
               </div>
             </PrintSheet>
