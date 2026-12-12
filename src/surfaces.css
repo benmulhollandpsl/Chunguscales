@@ -179,6 +179,7 @@ main > .generator { padding: clamp(16px, 2.6vw, 30px); border-bottom: 1px solid 
    white rounded cards as the home page. */
 main > .fish-head { background: none; border: 0; padding: 4px 4px 0; }
 .fish-head .back { background: var(--surface); }
+main > .fish-head p { color: var(--ink); }
 main > .fish-body,
 main > .fish-graph {
   background: var(--surface);
