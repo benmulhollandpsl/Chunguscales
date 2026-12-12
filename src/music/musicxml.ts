@@ -46,10 +46,12 @@ export function toMusicXml(
   inst: Instrument,
   title: string,
 ): string {
-  const clef =
-    inst.clef === "bass"
-      ? "<sign>F</sign><line>4</line>"
-      : "<sign>G</sign><line>2</line>";
+  const clef = {
+    treble: "<sign>G</sign><line>2</line>",
+    bass: "<sign>F</sign><line>4</line>",
+    alto: "<sign>C</sign><line>3</line>",
+    tenor: "<sign>C</sign><line>4</line>",
+  }[inst.clef];
   const bars: string[] = [];
   let first = true;
   for (const run of ex.runs) {

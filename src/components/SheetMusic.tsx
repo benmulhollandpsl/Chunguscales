@@ -1,9 +1,9 @@
 import { useEffect, useRef, useState } from 'react'
 import { Accidental, Annotation, Beam, Formatter, Fraction, Renderer, Stave, StaveNote, Voice } from 'vexflow/bravura'
-import type { Exercise } from '../music/exercises'
+import type { Clef, Exercise } from '../music/exercises'
 import { vexAccidental, vexKey } from '../music/spell'
 
-type Props = { exercise: Exercise; clef: 'treble' | 'bass'; activeIndex: number }
+type Props = { exercise: Exercise; clef: Clef; activeIndex: number }
 
 const NOTE_W = 27
 

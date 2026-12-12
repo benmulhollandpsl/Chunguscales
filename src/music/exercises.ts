@@ -1,10 +1,21 @@
 import type { Scale } from './scales'
 import { spellScale, spName, type Note } from './spell'
 
+export type Clef = 'treble' | 'bass' | 'alto' | 'tenor'
+
+export const CLEFS: { id: Clef; name: string }[] = [
+  { id: 'treble', name: 'Treble (G clef)' },
+  { id: 'bass', name: 'Bass (F clef)' },
+  { id: 'alto', name: 'Alto (C clef)' },
+  { id: 'tenor', name: 'Tenor (C clef)' },
+]
+
 export type Instrument = {
   id: string
   name: string
-  clef: 'treble' | 'bass'
+  /** for the header: "laid out for ___" */
+  players: string
+  clef: Clef
   /** semitones from written pitch to sounding pitch (alto sax: -9) */
   transpose: number
   low: number // lowest written MIDI note
@@ -15,15 +26,15 @@ export type Instrument = {
 
 export const INSTRUMENTS: Instrument[] = [
   // French horn first: it's the 1.0 instrument. Written range F♯3–C6; warmups sit G3–G5.
-  { id: 'horn', name: 'Horn in F', clef: 'treble', transpose: -7, low: 54, high: 84, comfyLow: 55, comfyHigh: 79 },
-  { id: 'alto', name: 'Alto sax (E♭)', clef: 'treble', transpose: -9, low: 58, high: 89, comfyLow: 62, comfyHigh: 86 },
-  { id: 'tenor', name: 'Tenor sax (B♭)', clef: 'treble', transpose: -14, low: 58, high: 89, comfyLow: 62, comfyHigh: 86 },
-  { id: 'soprano', name: 'Soprano sax (B♭)', clef: 'treble', transpose: -2, low: 58, high: 89, comfyLow: 62, comfyHigh: 86 },
-  { id: 'bari', name: 'Baritone sax (E♭)', clef: 'treble', transpose: -21, low: 57, high: 89, comfyLow: 62, comfyHigh: 86 },
-  { id: 'trumpet', name: 'Trumpet (B♭)', clef: 'treble', transpose: -2, low: 54, high: 84, comfyLow: 58, comfyHigh: 81 },
-  { id: 'clarinet', name: 'Clarinet (B♭)', clef: 'treble', transpose: -2, low: 52, high: 91, comfyLow: 55, comfyHigh: 84 },
-  { id: 'trombone', name: 'Trombone (C, bass clef)', clef: 'bass', transpose: 0, low: 40, high: 72, comfyLow: 41, comfyHigh: 67 },
-  { id: 'concert', name: 'Concert pitch (C, treble)', clef: 'treble', transpose: 0, low: 55, high: 91, comfyLow: 60, comfyHigh: 84 },
+  { id: 'horn', name: 'Horn in F', players: 'horn players', clef: 'treble', transpose: -7, low: 54, high: 84, comfyLow: 55, comfyHigh: 79 },
+  { id: 'alto', name: 'Alto sax (E♭)', players: 'alto sax players', clef: 'treble', transpose: -9, low: 58, high: 89, comfyLow: 62, comfyHigh: 86 },
+  { id: 'tenor', name: 'Tenor sax (B♭)', players: 'tenor sax players', clef: 'treble', transpose: -14, low: 58, high: 89, comfyLow: 62, comfyHigh: 86 },
+  { id: 'soprano', name: 'Soprano sax (B♭)', players: 'soprano sax players', clef: 'treble', transpose: -2, low: 58, high: 89, comfyLow: 62, comfyHigh: 86 },
+  { id: 'bari', name: 'Baritone sax (E♭)', players: 'bari sax players', clef: 'treble', transpose: -21, low: 57, high: 89, comfyLow: 62, comfyHigh: 86 },
+  { id: 'trumpet', name: 'Trumpet (B♭)', players: 'trumpet players', clef: 'treble', transpose: -2, low: 54, high: 84, comfyLow: 58, comfyHigh: 81 },
+  { id: 'clarinet', name: 'Clarinet (B♭)', players: 'clarinet players', clef: 'treble', transpose: -2, low: 52, high: 91, comfyLow: 55, comfyHigh: 84 },
+  { id: 'trombone', name: 'Trombone (C, bass clef)', players: 'trombone players', clef: 'bass', transpose: 0, low: 40, high: 72, comfyLow: 41, comfyHigh: 67 },
+  { id: 'concert', name: 'Concert pitch (C, treble)', players: 'any instrument in concert pitch', clef: 'treble', transpose: 0, low: 55, high: 91, comfyLow: 60, comfyHigh: 84 },
 ]
 
 export type Run = { notes: Note[]; label: string }
