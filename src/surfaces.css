@@ -138,30 +138,103 @@ main > .generator { padding: clamp(16px, 2.6vw, 30px); border-bottom: 1px solid 
 }
 .site-foot a { color: var(--aqua); font-weight: 700; }
 .site-foot h2 { font-size: 18px; margin: 0; color: #fff; }
-.foot-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 300px), 1fr)); gap: 22px 40px; }
-.support { display: flex; flex-wrap: wrap; gap: 10px; margin-top: 10px; }
-.support a,
-.support span {
+
+/* Footer buttons: one shape, one size, one spacing. Four across on a wide
+   screen, two by two on a phone. */
+.foot-buttons {
   display: grid;
-  padding: 10px 16px;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  gap: 12px;
+}
+@media (max-width: 720px) {
+  .foot-buttons { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 10px; }
+}
+.foot-btn {
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+  gap: 2px;
+  min-height: 72px;
+  padding: 12px 16px;
   border-radius: 14px;
   background: rgba(255, 255, 255, 0.08);
-  border: 1px solid rgba(255, 255, 255, 0.14);
-  color: #fff;
-  text-decoration: none;
-  line-height: 1.25;
-}
-.support a:hover { background: rgba(133, 206, 209, 0.22); }
-.support small { font-weight: 500; color: #b9cbc7; font-size: 12px; }
-.support .soon { opacity: 0.6; }
-.contact-btn {
-  display: inline-block;
-  margin-top: 10px;
-  padding: 10px 18px;
-  border-radius: 999px;
-  background: #ff6b5b;
+  border: 1.5px solid rgba(133, 206, 209, 0.35);
   color: #fff !important;
+  font-weight: 800;
+  font-size: 16px;
+  line-height: 1.2;
   text-decoration: none;
+  transition: background 0.15s, border-color 0.15s, transform 0.15s;
+}
+.foot-btn small { font-weight: 600; color: #b9cbc7; font-size: 13px; }
+a.foot-btn:hover { background: rgba(133, 206, 209, 0.2); border-color: var(--aqua); transform: translateY(-1px); }
+a.foot-btn:focus-visible { outline: 3px solid var(--aqua); outline-offset: 2px; }
+.foot-btn.soon { opacity: 0.6; }
+.foot-btn.contact { background: rgba(255, 107, 91, 0.16); border-color: rgba(255, 107, 91, 0.7); }
+.foot-btn.contact:hover { background: rgba(255, 107, 91, 0.3); border-color: #ff6b5b; }
+
+/* "Chunguscales the Book!": rainbow letters and a rainbow frame that slide
+   along, like a 1990s PC-game title screen. Grayed out until the link is set. */
+.book-btn {
+  --rainbow: linear-gradient(90deg, #ff3b3b, #ff9f1c, #ffe14d, #3ddc97, #2ec4f1, #6a5cff, #d65cff, #ff3b3b);
+  position: relative;
+  isolation: isolate;
+  display: grid;
+  justify-items: center;
+  gap: 4px;
+  padding: 16px 20px 14px;
+  border-radius: 18px;
+  border: 4px solid transparent;
+  background:
+    linear-gradient(#141d26, #141d26) padding-box,
+    var(--rainbow) border-box;
+  background-size: 100% 100%, 200% 100%;
+  animation: book-slide 3s linear infinite;
+  text-align: center;
+  text-decoration: none;
+  overflow: hidden;
+}
+.book-title {
+  font-family: var(--display);
+  font-size: clamp(24px, 5.2vw, 40px);
+  line-height: 1.1;
+  letter-spacing: 0.02em;
+  background: var(--rainbow);
+  background-size: 200% 100%;
+  -webkit-background-clip: text;
+  background-clip: text;
+  color: transparent;
+  animation: book-slide 3s linear infinite;
+  filter: drop-shadow(2px 2px 0 #000) drop-shadow(0 0 6px rgba(255, 255, 255, 0.25));
+}
+.book-btn small {
+  font-weight: 800;
+  font-size: 13px;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  color: #e8f3f0;
+}
+/* a glint that sweeps across */
+.book-btn::after {
+  content: '';
+  position: absolute;
+  inset: 0;
+  z-index: -1;
+  background: linear-gradient(105deg, transparent 35%, rgba(255, 255, 255, 0.16) 48%, transparent 60%);
+  background-size: 250% 100%;
+  animation: book-glint 2.6s ease-in-out infinite;
+  pointer-events: none;
+}
+a.book-btn:hover { transform: translateY(-2px) scale(1.01); }
+a.book-btn:focus-visible { outline: 3px solid #fff; outline-offset: 3px; }
+.book-btn.soon { cursor: not-allowed; filter: grayscale(0.4) brightness(0.9); opacity: 0.9; }
+.book-btn.soon small { color: #b9cbc7; }
+@keyframes book-slide { to { background-position: 0 0, -200% 0; } }
+.book-title { animation-name: book-slide-text; }
+@keyframes book-slide-text { to { background-position: -200% 0; } }
+@keyframes book-glint { from { background-position: 150% 0; } to { background-position: -100% 0; } }
+@media (prefers-reduced-motion: reduce) {
+  .book-btn, .book-title, .book-btn::after { animation: none; }
 }
 .site-foot .fine { font-size: 13px; color: #b9cbc7; margin: 0; }
 .site-foot .copy { font-size: 13px; color: #b9cbc7; margin: 0; padding-top: 14px; border-top: 1px solid rgba(255, 255, 255, 0.12); }
