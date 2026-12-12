@@ -43,6 +43,7 @@ export const seasonFor = (d = new Date()): Exclude<Theme, 'auto'> => {
   return 'classic'
 }
 const THEME_KEY = 'chunguscales:stylo-theme'
+const NAMES_KEY = 'chunguscales:stylo-names'
 
 // Sound-effect pads ---------------------------------------------------------
 
@@ -519,6 +520,16 @@ const glide = (v: Voice, midi: number, a4: number, sound: string) => {
 
 export function Stylophone({ a4, onBack }: { a4: number; onBack: () => void }) {
   const [octave, setOctave] = useState(4) // lowest C is C4 (middle C)
+  // Note names on the keys (Ben, 2026-12-11): hide them to quiz yourself by ear.
+  // The choice is remembered in this browser.
+  const [showNames, setShowNames] = useState(() => localStorage.getItem(NAMES_KEY) !== 'off')
+  useEffect(() => {
+    try {
+      localStorage.setItem(NAMES_KEY, showNames ? 'on' : 'off')
+    } catch {
+      /* storage unavailable */
+    }
+  }, [showNames])
   const [sound, setSound] = useState('stylo')
   const [vibrato, setVibrato] = useState(false)
   const [volume, setVolume] = useState(0.8)
@@ -683,12 +694,16 @@ export function Stylophone({ a4, onBack }: { a4: number; onBack: () => void }) {
               <input type="checkbox" checked={vibrato} onChange={(e) => setVibrato(e.target.checked)} />
               <span>Vibrato</span>
             </label>
+            <label className="switch small" title={showNames ? 'Hide note names' : 'Show note names'}>
+              <input type="checkbox" checked={showNames} onChange={(e) => setShowNames(e.target.checked)} />
+              <span>Note names</span>
+            </label>
             <label className="vol">
               Volume
               <input type="range" min={0} max={1} step={0.05} value={volume} onChange={(e) => setVolume(+e.target.value)} />
             </label>
             <span className="led" aria-live="off">
-              {held.length ? held.map(midiName).join(' ') : ' '}
+              {held.length ? (showNames ? held.map(midiName).join(' ') : '♪') : ' '}
             </span>
           </div>
 
@@ -706,7 +721,7 @@ export function Stylophone({ a4, onBack }: { a4: number; onBack: () => void }) {
             <div className="whites">
               {whites.map((m) => (
                 <div key={m} data-midi={m} className={'pad white' + (held.includes(m) ? ' on' : '')}>
-                  <span>{name(m)}</span>
+                  {showNames && <span>{name(m)}</span>}
                 </div>
               ))}
             </div>
@@ -714,7 +729,7 @@ export function Stylophone({ a4, onBack }: { a4: number; onBack: () => void }) {
               {whites.slice(0, -1).map((w) =>
                 isBlack(w + 1) ? (
                   <div key={w + 1} data-midi={w + 1} className={'pad black' + (held.includes(w + 1) ? ' on' : '')}>
-                    <span>{name(w + 1)}</span>
+                    {showNames && <span>{name(w + 1)}</span>}
                   </div>
                 ) : (
                   <div key={'gap' + w} className="gap" />
