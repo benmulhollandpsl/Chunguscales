@@ -2,7 +2,8 @@ import { useEffect, useMemo, useRef, useState } from 'react'
 import { audio, playSequence, type Playback } from './audio/engine'
 import { MetronomePanel } from './components/MetronomePanel'
 import { MenuPage, type Pick } from './components/MenuPage'
-import { usePracticeLog } from './practice/log'
+import { doneCount, usePracticeLog } from './practice/log'
+import { DidIt } from './components/DidIt'
 import {
   DEFAULT_ROUTINE,
   recordTempo,
@@ -159,16 +160,14 @@ export default function App() {
   )
   const [metOn, setMetOn] = useState(false)
   const [tunerOn, setTunerOn] = useState(false)
-  const practice = usePracticeLog(
-    {
-      scaleId: base.id,
-      qt: quarter ? scale.qt!.join(',') : undefined,
-      kind: kindNow,
-      keyPc: kindNow === 'slurs' ? 0 : keyPc,
-      inst: inst.id,
-    },
-    active >= 0 || metOn || tunerOn,
-  )
+  const practiceItem = {
+    scaleId: base.id,
+    qt: quarter ? scale.qt!.join(',') : undefined,
+    kind: kindNow,
+    keyPc: kindNow === 'slurs' ? 0 : keyPc,
+    inst: inst.id,
+  }
+  const practice = usePracticeLog(practiceItem, active >= 0 || metOn || tunerOn)
   const [routineItems, setRoutineItems] = usePersisted<RoutineItem[]>(STORE_KEYS.routineItems, DEFAULT_ROUTINE)
   const [routineDone, setRoutineDone] = usePersisted<RoutineDone>(STORE_KEYS.routine, {})
   const [tempos, setTempos] = usePersisted<TempoRecord[]>(STORE_KEYS.tempos, [])
@@ -446,6 +445,7 @@ export default function App() {
               <button className="primary" onClick={active >= 0 ? stop : start}>
                 {active >= 0 ? 'Stop' : 'Play'}
               </button>
+              <DidIt count={doneCount(practice.log, practiceItem)} onDone={practice.markDone} />
               <span>
                 ♪ = {bpm * 2} (quarter = {bpm})
               </span>

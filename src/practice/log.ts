@@ -14,6 +14,8 @@ export type Entry = {
   inst: string
   seconds: number
   plays: number
+  /** times the player checked this off with the "Did it!" button */
+  done?: number
 }
 
 const KEY = 'chunguscales:log:v1'
@@ -42,19 +44,34 @@ const saveLog = (log: Entry[]) => {
   }
 }
 
-export type Current = Omit<Entry, 'day' | 'seconds' | 'plays'>
+export type Current = Omit<Entry, 'day' | 'seconds' | 'plays' | 'done'>
 
 const sameItem = (e: Entry, c: Current, day: string) =>
   e.day === day && e.scaleId === c.scaleId && (e.qt ?? '') === (c.qt ?? '') && e.kind === c.kind && e.keyPc === c.keyPc && e.inst === c.inst
 
-const bump = (log: Entry[], c: Current, seconds: number, plays: number): Entry[] => {
+const bump = (log: Entry[], c: Current, seconds: number, plays: number, done = 0): Entry[] => {
   const day = today()
   const i = log.findIndex((e) => sameItem(e, c, day))
-  if (i < 0) return [...log, { ...c, day, seconds, plays }]
+  if (i < 0) return [...log, { ...c, day, seconds, plays, ...(done ? { done } : {}) }]
   const next = [...log]
-  next[i] = { ...next[i], seconds: next[i].seconds + seconds, plays: next[i].plays + plays }
+  const e = next[i]
+  next[i] = { ...e, seconds: e.seconds + seconds, plays: e.plays + plays, ...(done || e.done ? { done: (e.done ?? 0) + done } : {}) }
   return next
 }
+
+/** How many times this exact item (scale, key, exercise, instrument) was checked off, on any day. */
+export const doneCount = (log: Entry[], c: Current) =>
+  log.reduce(
+    (n, e) =>
+      e.scaleId === c.scaleId && (e.qt ?? '') === (c.qt ?? '') && e.kind === c.kind && e.keyPc === c.keyPc && e.inst === c.inst
+        ? n + (e.done ?? 0)
+        : n,
+    0,
+  )
+
+/** Ben's labels: the first check-off, the next few, and a favorite. */
+export const LOVE_AT = 5
+export const didItLabel = (count: number) => (count === 0 ? 'Did it!' : count < LOVE_AT ? 'Did it again' : 'Love this one')
 
 /**
  * Tracks active practice time on the current selection.
@@ -93,6 +110,12 @@ export function usePracticeLog(current: Current, sounding: boolean) {
     setLog(n)
   }
 
+  const markDone = () => {
+    const n = bump(loadLog(), cur.current, 0, 0, 1)
+    saveLog(n)
+    setLog(n)
+  }
+
   const clear = () => {
     saveLog([])
     setLog([])
@@ -110,7 +133,7 @@ export function usePracticeLog(current: Current, sounding: boolean) {
     }
   }
 
-  return { log, countPlay, clear, importJson }
+  return { log, countPlay, markDone, clear, importJson }
 }
 
 /** Seconds per day. */
