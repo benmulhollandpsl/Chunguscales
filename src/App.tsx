@@ -22,6 +22,7 @@ import { TunerPanel } from './components/TunerPanel'
 import { PrintSheet, printSheet } from './components/PrintSheet'
 import './surfaces.css'
 import { CONTACT_EMAIL, COPYRIGHT_HOLDER, SUPPORT_LINKS } from './site'
+import { BookButton } from './components/BookButton'
 import { TunerFish } from './components/TunerFish'
 import { Stylophone } from './components/Stylophone'
 import { Edo31 } from './components/Edo31'
@@ -670,33 +671,32 @@ export default function App() {
         <figcaption>Chungus says: practice a little every day, then have a big sprawl.</figcaption>
       </figure>
       <footer className="site-foot">
-        <div className="foot-grid">
-          <div>
-            <h2>Support Chunguscales</h2>
-            <p className="fine">The app is free. If it helps your practice, these keep it going.</p>
-            <div className="support">
-              {SUPPORT_LINKS.map((l) =>
-                l.url ? (
-                  <a key={l.name} href={l.url} target="_blank" rel="noopener">
-                    {l.name}
-                    <small>{l.blurb}</small>
-                  </a>
-                ) : (
-                  <span key={l.name} className="soon" title="Link coming soon">
-                    {l.name}
-                    <small>Coming soon</small>
-                  </span>
-                ),
-              )}
-            </div>
-          </div>
-          <div>
-            <h2>Questions, ideas or a bug?</h2>
-            <p className="fine">Leave a comment or ask for more info. Ben reads every one.</p>
-            <a className="contact-btn" href={`mailto:${CONTACT_EMAIL}?subject=${encodeURIComponent('Chunguscales')}`}>
-              Leave a comment
-            </a>
-          </div>
+        <BookButton />
+        <div>
+          <h2>Support Chunguscales</h2>
+          <p className="fine">
+            The app is free. If it helps your practice, these keep it going. Questions, ideas or a bug? Leave a
+            comment, Ben reads every one.
+          </p>
+        </div>
+        <div className="foot-buttons">
+          {SUPPORT_LINKS.map((l) =>
+            l.url ? (
+              <a key={l.name} className="foot-btn" href={l.url} target="_blank" rel="noopener">
+                {l.name}
+                <small>{l.blurb}</small>
+              </a>
+            ) : (
+              <span key={l.name} className="foot-btn soon" title="Link coming soon">
+                {l.name}
+                <small>Coming soon</small>
+              </span>
+            ),
+          )}
+          <a className="foot-btn contact" href={`mailto:${CONTACT_EMAIL}?subject=${encodeURIComponent('Chunguscales')}`}>
+            Leave a comment
+            <small>Ben reads every one</small>
+          </a>
         </div>
         <p className="fine">
           Scales are numbered by their notes: add 2<sup>n</sup> for each note n semitones above the tonic (major = 2741).
