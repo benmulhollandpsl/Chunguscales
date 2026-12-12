@@ -18,6 +18,8 @@ import {
 import { RuleGrid } from './components/RuleGrid'
 import { SheetMusic } from './components/SheetMusic'
 import { TunerPanel } from './components/TunerPanel'
+import './surfaces.css'
+import { CONTACT_EMAIL, COPYRIGHT_HOLDER, SUPPORT_LINKS } from './site'
 import { TunerFish } from './components/TunerFish'
 import { Stylophone } from './components/Stylophone'
 import { Edo31 } from './components/Edo31'
@@ -655,9 +657,42 @@ export default function App() {
         <img src={chungusSprawl} alt="Chungus the cat, sprawled out on her side with her tail in the air" width={900} height={470} loading="lazy" />
         <figcaption>Chungus says: practice a little every day, then have a big sprawl.</figcaption>
       </figure>
-      <footer className="band foot">
-        Scales are numbered by their notes: add 2<sup>n</sup> for each note n semitones above the tonic (major = 2741).
-        The catalog holds every scale whose biggest gap is a major third or less.
+      <footer className="site-foot">
+        <div className="foot-grid">
+          <div>
+            <h2>Support Chunguscales</h2>
+            <p className="fine">The app is free. If it helps your practice, these keep it going.</p>
+            <div className="support">
+              {SUPPORT_LINKS.map((l) =>
+                l.url ? (
+                  <a key={l.name} href={l.url} target="_blank" rel="noopener">
+                    {l.name}
+                    <small>{l.blurb}</small>
+                  </a>
+                ) : (
+                  <span key={l.name} className="soon" title="Link coming soon">
+                    {l.name}
+                    <small>Coming soon</small>
+                  </span>
+                ),
+              )}
+            </div>
+          </div>
+          <div>
+            <h2>Questions, ideas or a bug?</h2>
+            <p className="fine">Leave a comment or ask for more info. Ben reads every one.</p>
+            <a className="contact-btn" href={`mailto:${CONTACT_EMAIL}?subject=${encodeURIComponent('Chunguscales')}`}>
+              Leave a comment
+            </a>
+          </div>
+        </div>
+        <p className="fine">
+          Scales are numbered by their notes: add 2<sup>n</sup> for each note n semitones above the tonic (major = 2741).
+          The catalog holds every scale whose biggest gap is a major third or less.
+        </p>
+        <p className="copy">
+          © {Math.max(2026, new Date().getFullYear())} {COPYRIGHT_HOLDER}. All rights reserved.
+        </p>
       </footer>
     </>
   )
