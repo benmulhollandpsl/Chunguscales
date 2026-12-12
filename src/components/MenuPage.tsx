@@ -448,9 +448,9 @@ export function MenuPage(props: Props) {
           <label className="stacked">
             Appearance
             <select value={appearance} onChange={(e) => setAppearance(e.target.value as Appearance)}>
-              <option value="auto">Auto (match my device)</option>
-              <option value="light">Light</option>
+              <option value="light">Light (aqua)</option>
               <option value="dark">Dark</option>
+              <option value="auto">Match my device</option>
             </select>
           </label>
           <label className="switch">
