@@ -665,6 +665,13 @@ export default function App() {
             setSessionNotes([])
           }}
         />
+        <div className="drawer-foot">
+          <BookButton />
+          <p className="copy">
+            © {Math.max(2026, new Date().getFullYear())} {COPYRIGHT_HOLDER}. All rights reserved.{' '}
+            <a href={`mailto:${CONTACT_EMAIL}?subject=${encodeURIComponent('Chunguscales')}`}>Leave a comment</a>
+          </p>
+        </div>
       </aside>
       <figure className="band chungus-break">
         <img src={chungusSprawl} alt="Chungus the cat, sprawled out on her side with her tail in the air" width={900} height={470} loading="lazy" />
