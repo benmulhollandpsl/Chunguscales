@@ -1,0 +1,12 @@
+/* Christmas Day snow. Sits above the page and below the practice menu, and
+   lets every tap through. The faint edge keeps flakes visible on white cards. */
+.snow { position: fixed; inset: 0; overflow: hidden; pointer-events: none; z-index: 15; }
+.snow span { position: absolute; top: -16px; animation: snow-fall linear infinite; }
+.snow i {
+  display: block; width: 100%; height: 100%; border-radius: 50%;
+  background: #fff; box-shadow: 0 0 3px 1px rgba(90, 150, 175, 0.45);
+  animation: snow-sway ease-in-out infinite alternate;
+}
+@keyframes snow-fall { to { transform: translateY(calc(100vh + 32px)); } }
+@keyframes snow-sway { from { transform: translateX(-12px); } to { transform: translateX(12px); } }
+@media (prefers-reduced-motion: reduce) { .snow { display: none; } }
