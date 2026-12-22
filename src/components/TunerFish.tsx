@@ -1,3 +1,4 @@
+import { BackButton } from './BackButton'
 import { useEffect, useRef, useState } from 'react'
 import { audio, click, detectPitch } from '../audio/engine'
 import type { Instrument } from '../music/exercises'
@@ -299,9 +300,7 @@ export function TunerFish({ inst, a4, quarterTones, bpm, setBpm, onBack }: Props
   return (
     <main className="fish">
       <section className="band fish-head">
-        <button className="back" onClick={onBack}>
-          ‹ Back to scales
-        </button>
+        <BackButton onBack={onBack} />
         <h1>Catcha later Tuner Fish!</h1>
         <p>Play 8 bars without looking at a tuner. Then watch your intonation on the playback.</p>
       </section>

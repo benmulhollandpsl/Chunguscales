@@ -1,3 +1,4 @@
+import { BackButton } from './BackButton'
 import { useEffect, useMemo, useRef, useState } from 'react'
 import { audio } from '../audio/engine'
 import {
@@ -262,9 +263,7 @@ export function Edo31({ a4, onBack }: { a4: number; onBack: () => void }) {
   return (
     <main className="edo-page">
       <section className="band fish-head">
-        <button className="back" onClick={onBack}>
-          ‹ Back to scales
-        </button>
+        <BackButton onBack={onBack} />
         <h1>31-EDO Keyboard</h1>
         <p>
           31 equal steps to the octave, about 39 cents each. Pure-sounding thirds, and real quarter tones to practice against.
