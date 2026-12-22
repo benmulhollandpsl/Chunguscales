@@ -1,3 +1,4 @@
+import { BackButton } from './BackButton'
 import { useEffect, useRef, useState } from 'react'
 import { audio, midiToHz } from '../audio/engine'
 import { midiName } from '../music/spell'
@@ -643,9 +644,7 @@ export function Stylophone({ a4, onBack }: { a4: number; onBack: () => void }) {
   return (
     <main className="stylo-page">
       <section className="band fish-head">
-        <button className="back" onClick={onBack}>
-          ‹ Back to scales
-        </button>
+        <BackButton onBack={onBack} />
         <h1>Stylophone{theme === 'christmas' ? ' 🎄' : theme === 'halloween' ? ' 🎃' : theme === 'thanksgiving' ? ' 🦃' : theme === 'caturday' ? ' 🐱' : ''}</h1>
         <p>Two octaves. Drag a finger along the pads like a stylus. Concert pitch.</p>
       </section>

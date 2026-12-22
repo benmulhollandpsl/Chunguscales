@@ -34,7 +34,6 @@ type Props = {
   onOpenScales: () => void
   onOpenFish: () => void
   onOpenStylo: () => void
-  onOpenEdo: () => void
   exportAll: () => string
   importAll: (text: string) => boolean
   clearAll: () => void
@@ -164,10 +163,6 @@ export function MenuPage(props: Props) {
       <button className="fish-link stylo-link" onClick={props.onOpenStylo}>
         <strong>Stylophone</strong>
         <span>A 2-octave keyboard with different sounds, to try ideas by ear</span>
-      </button>
-      <button className="fish-link edo-link" onClick={props.onOpenEdo}>
-        <strong>31-EDO Keyboard</strong>
-        <span>31 notes to the octave on hexagon keys: quarter tones and pure thirds by ear</span>
       </button>
       <div className="tabs menu-tabs" role="tablist">
         {TABS.map((x) => (
