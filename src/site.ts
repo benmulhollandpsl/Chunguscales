@@ -9,7 +9,7 @@ export const SUPPORT_LINKS: { name: string; blurb: string; url: string }[] = [
   { name: 'Linktree', blurb: 'Everything else', url: 'https://linktr.ee/benmulholland' },
 ]
 
-// "Chunguscales the Book!" button. While BOOK_URL is empty the button is grayed
+// "CHUNGUSCALES THE BOOK!!" button. While BOOK_URL is empty the button is grayed
 // out and shows BOOK_SOON. Paste the Sheet Music Plus / ArrangeMe link here to
 // turn it into a working button.
 export const BOOK_URL = ''

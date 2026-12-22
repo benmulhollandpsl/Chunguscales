@@ -5,8 +5,8 @@ import { BOOK_SOON, BOOK_URL } from '../site'
 export function BookButton() {
   const inner = (
     <>
-      <span className="book-title" data-text="Chunguscales the Book!">
-        Chunguscales the Book!
+      <span className="book-title" data-text="CHUNGUSCALES THE BOOK!!">
+        CHUNGUSCALES THE BOOK!!
       </span>
       <small>{BOOK_URL ? 'Get the horn method book' : BOOK_SOON}</small>
     </>
