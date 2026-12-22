@@ -13,4 +13,4 @@ export const SUPPORT_LINKS: { name: string; blurb: string; url: string }[] = [
 // out and shows BOOK_SOON. Paste the Sheet Music Plus / ArrangeMe link here to
 // turn it into a working button.
 export const BOOK_URL = ''
-export const BOOK_SOON = 'Coming soon, January 2027'
+export const BOOK_SOON = 'Coming soon this January'
