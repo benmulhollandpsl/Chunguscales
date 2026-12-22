@@ -23,6 +23,7 @@ import { PrintSheet, printSheet } from './components/PrintSheet'
 import './surfaces.css'
 import { CONTACT_EMAIL, COPYRIGHT_HOLDER, SUPPORT_LINKS } from './site'
 import { BookButton } from './components/BookButton'
+import { Snow } from './components/Snow'
 import { TunerFish } from './components/TunerFish'
 import { Stylophone } from './components/Stylophone'
 import {
@@ -589,6 +590,7 @@ export default function App() {
       </main>
       )}
 
+      <Snow />
       {menuOpen && <div className="scrim" onClick={() => setMenuOpen(false)} aria-hidden />}
       <aside id="drawer" className={'drawer' + (menuOpen ? ' open' : '')} aria-label="Practice menu" aria-hidden={!menuOpen} inert={!menuOpen}>
         <button className="drawer-close" onClick={() => setMenuOpen(false)} aria-label="Close practice menu">
