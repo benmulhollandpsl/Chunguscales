@@ -46,14 +46,14 @@ export function SheetMusic({ exercise, clef, activeIndex }: Props) {
     const usable = layoutW - margin * 2
 
     // Lay runs out into lines; a long run is split into chunks that fit.
-    type Seg = { notes: Exercise['runs'][number]['notes']; label: string; start: number }
+    type Seg = { notes: Exercise['runs'][number]['notes']; label?: string; start: number }
     const segs: Seg[] = []
     let idx = 0
     // Whole bars only (8 eighths), so beam groups never break across a wrap.
     const maxPer = Math.max(8, Math.floor((usable - clefW - 20) / noteW / 8) * 8)
     for (const r of exercise.runs) {
       for (let i = 0; i < r.notes.length; i += maxPer) {
-        segs.push({ notes: r.notes.slice(i, i + maxPer), label: i === 0 ? r.label : '', start: idx + i })
+        segs.push({ notes: r.notes.slice(i, i + maxPer), label: i === 0 ? r.label : undefined, start: idx + i })
       }
       idx += r.notes.length
     }

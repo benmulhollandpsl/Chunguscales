@@ -38,7 +38,7 @@ describe('ladder', () => {
     expect(a.notes[0].midi).toBeLessThan(a.notes[7].midi)
     expect(b.notes[0].midi).toBeGreaterThan(b.notes[7].midi)
     expect(b.notes[0].midi).toBe(a.notes[7].midi - 1)
-    expect(ex.runs.map((r) => r.label).join(' ')).toBe('C B B♭ A A♭ G F♯ F E E♭ D D♭')
+    expect(ex.runs.map((r) => spName(r.notes[0].sp)).join(' ')).toBe('C B B♭ A A♭ G F♯ F E E♭ D D♭')
   })
   it('stays inside the comfortable range', () => {
     for (const step of [1, 2, 5, 7]) {
