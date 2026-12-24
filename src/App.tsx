@@ -23,9 +23,9 @@ import { PrintSheet, printSheet } from './components/PrintSheet'
 import './surfaces.css'
 import { CONTACT_EMAIL, COPYRIGHT_HOLDER, SUPPORT_LINKS } from './site'
 import { BookButton } from './components/BookButton'
+import { Snow } from './components/Snow'
 import { TunerFish } from './components/TunerFish'
 import { Stylophone } from './components/Stylophone'
-import { Edo31 } from './components/Edo31'
 import {
   buildExercise,
   exercisesFor,
@@ -128,9 +128,9 @@ export default function App() {
   useEffect(() => save('a4', a4), [a4])
   useEffect(() => save('advanced', advanced), [advanced])
 
-  type View = 'main' | 'fish' | 'stylo' | 'edo'
+  type View = 'main' | 'fish' | 'stylo'
   const viewOf = (): View =>
-    location.hash === '#tuner-fish' ? 'fish' : location.hash === '#stylophone' ? 'stylo' : location.hash === '#edo31' ? 'edo' : 'main'
+    location.hash === '#tuner-fish' ? 'fish' : location.hash === '#stylophone' ? 'stylo' : 'main'
   const [view, setView] = useState<View>(viewOf)
   useEffect(() => {
     if (view === 'main' && location.hash !== `#scale-${scaleId}`) history.replaceState(null, '', `#scale-${scaleId}`)
@@ -302,15 +302,7 @@ export default function App() {
         </button>
       </header>
 
-      {view === 'edo' ? (
-        <Edo31
-          a4={a4}
-          onBack={() => {
-            location.hash = `scale-${scaleId}`
-            window.scrollTo({ top: 0 })
-          }}
-        />
-      ) : view === 'stylo' ? (
+      {view === 'stylo' ? (
         <Stylophone
           a4={a4}
           onBack={() => {
@@ -598,6 +590,7 @@ export default function App() {
       </main>
       )}
 
+      <Snow />
       {menuOpen && <div className="scrim" onClick={() => setMenuOpen(false)} aria-hidden />}
       <aside id="drawer" className={'drawer' + (menuOpen ? ' open' : '')} aria-label="Practice menu" aria-hidden={!menuOpen} inert={!menuOpen}>
         <button className="drawer-close" onClick={() => setMenuOpen(false)} aria-label="Close practice menu">
@@ -633,11 +626,6 @@ export default function App() {
           onOpenStylo={() => {
             setMenuOpen(false)
             location.hash = 'stylophone'
-            window.scrollTo({ top: 0 })
-          }}
-          onOpenEdo={() => {
-            setMenuOpen(false)
-            location.hash = 'edo31'
             window.scrollTo({ top: 0 })
           }}
           exportAll={() =>

@@ -1,5 +1,5 @@
 import type { Scale } from './scales'
-import { spellScale, spName, type Note } from './spell'
+import { spellScale, type Note } from './spell'
 
 export type Clef = 'treble' | 'bass' | 'alto' | 'tenor'
 
@@ -37,7 +37,8 @@ export const INSTRUMENTS: Instrument[] = [
   { id: 'concert', name: 'Concert pitch (C, treble)', players: 'any instrument in concert pitch', clef: 'treble', transpose: 0, low: 55, high: 91, comfyLow: 60, comfyHigh: 84 },
 ]
 
-export type Run = { notes: Note[]; label: string }
+/** `label` prints above the bar: lip-slur fingerings only, never key names (Ben, 2026-12-22). */
+export type Run = { notes: Note[]; label?: string }
 export type Exercise = { runs: Run[]; title: string; hint: string }
 
 export type ExerciseKind = 'scale' | 'ladderDown' | 'ladderUp' | 'thirds' | 'chords' | 'slurs'
@@ -92,8 +93,6 @@ const fit = (notes: Note[], lo: number, hi: number): Note[] => {
   return shift ? notes.map((n) => ({ ...n, midi: n.midi + shift })) : notes
 }
 
-const keyLabel = (s: Scale, tonic: number) => spName(spellScale(s.pcs, pcOf(tonic))[0])
-
 export const buildExercise = (
   s: Scale,
   kind: ExerciseKind,
@@ -112,8 +111,8 @@ export const buildExercise = (
       title: 'Scale',
       hint: up.length > s.size + 1 ? 'Two octaves up and back.' : 'One octave up and back.',
       runs: [
-        { notes: up, label: keyLabel(s, t) },
-        { notes: down, label: '' },
+        { notes: up },
+        { notes: down },
       ],
     }
   }
@@ -131,7 +130,7 @@ export const buildExercise = (
     for (let k = 0; k < keys; k++) {
       let notes = goingUp ? ascending(s, tonic) : ascending(s, tonic - 12).reverse()
       notes = fit(notes, lo, hi)
-      runs.push({ notes, label: keyLabel(s, notes[0].midi) })
+      runs.push({ notes })
       const edge = notes[notes.length - 1].midi
       // next run starts a step away from where this one ended
       const start = edge + dir * ladderStep
@@ -161,8 +160,8 @@ export const buildExercise = (
       title: 'Arpeggio in thirds',
       hint: 'Skip every other scale note, two octaves up and back. The fingers stay in the scale’s own pattern.',
       runs: [
-        { notes: runUp, label: keyLabel(s, t) },
-        { notes: down, label: '' },
+        { notes: runUp },
+        { notes: down },
       ],
     }
   }
@@ -180,7 +179,7 @@ export const buildExercise = (
     const chord = [0, 2, 4, 6].map((x) => degree(s, t, d + x))
     cur.push(...(d % 2 === 0 ? chord : chord.reverse()))
     if (cur.length >= 8 || d === s.size) {
-      runs.push({ notes: fit(cur, lo, hi + 4), label: runs.length === 0 ? keyLabel(s, t) : '' })
+      runs.push({ notes: fit(cur, lo, hi + 4) })
       cur = []
     }
   }

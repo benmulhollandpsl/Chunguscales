@@ -378,7 +378,7 @@ input[type='range'] { width: 100%; accent-color: var(--hot); height: 32px; }
 .fish-head { background: var(--surface); border-bottom: 1px solid var(--line); display: grid; gap: 6px; }
 .fish-head h1 { font-size: clamp(32px, 5vw, 52px); }
 .fish-head p { margin: 0; color: var(--muted); max-width: 60ch; }
-.back { justify-self: start; min-height: 36px; font-size: 14px; }
+.back { justify-self: start; }
 .fish-body { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); gap: 28px; align-items: start; }
 .fish-controls { display: grid; gap: 12px; }
 .fish-controls .row { display: flex; flex-wrap: wrap; gap: 10px 16px; align-items: center; }
